@@ -22,6 +22,7 @@ import {
   type Stored,
 } from "../lib/demoStore";
 import { live } from "../lib/api";
+import { printTicket, hasAllergy } from "../lib/ticket";
 import { Link } from "../lib/router";
 import { useLiveSync, useSaveError } from "./admin/live";
 import { KitchenBoard, type BoardItem } from "./admin/KitchenBoard";
@@ -1543,10 +1544,67 @@ function KitchenFilterMenu({
   );
 }
 
+/**
+ * Card colour by where the order stands, so a new one cannot be mistaken for an old one:
+ * orange = new, waiting to be accepted · green = accepted (being prepared) · white = finished.
+ */
+const CARD_TONE: Record<OrderStatus, string> = {
+  nouvelle: "bg-orange/25 border-orange ring-2 ring-orange/40",
+  preparation: "bg-green-700/10 border-green-700/45",
+  prete: "bg-white border-ink/10",
+  terminee: "bg-white border-ink/10",
+};
+
+/** « Accepter »: the order is taken (it turns green and moves to « En préparation »). */
+function AcceptButton({ onAccept }: { onAccept: () => void }) {
+  return (
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        onAccept();
+      }}
+      onPointerDown={(e) => e.stopPropagation()}
+      className="inline-flex h-10 items-center gap-1.5 rounded-full bg-green-700 px-4 text-xs font-bold text-paper hover:bg-green-800 transition-colors"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="h-4 w-4" aria-hidden="true">
+        <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      Accepter
+    </button>
+  );
+}
+
+/** Prints the order's ticket (thermal printer, 80 mm). */
+function PrintButton({ o }: { o: Stored<Order> }) {
+  return (
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        printTicket(o);
+      }}
+      onPointerDown={(e) => e.stopPropagation()}
+      aria-label="Imprimer le ticket"
+      title="Imprimer le ticket"
+      className="flex h-10 w-10 items-center justify-center rounded-full bg-ink/5 text-ink/60 hover:bg-ink/10 hover:text-ink transition-colors"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5" aria-hidden="true">
+        <path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2" strokeLinejoin="round" />
+        <rect x="7" y="14" width="10" height="6" rx="1" strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
+}
+
+/** Red flag when the customer's note mentions an allergy. */
+function AllergyFlag({ notes }: { notes?: string }) {
+  if (!hasAllergy(notes)) return null;
+  return <p className="rounded-lg bg-red-600 px-2.5 py-1.5 text-center text-sm font-extrabold uppercase tracking-wide text-paper">⚠ Allergie</p>;
+}
+
 /** Kitchen card for one round of an order: who it is for, when, and the dishes. */
 function RoundCard({ o, round, rounds, now }: { o: Stored<Order>; round: Round; rounds: number; now: number }) {
   return (
-    <article className="rounded-xl bg-white border border-ink/10 p-4 flex flex-col gap-3">
+    <article className={`rounded-xl border p-4 flex flex-col gap-3 transition-colors ${CARD_TONE[round.status]}`}>
       <div className="flex items-start justify-between gap-2">
         <OrderKind o={o} />
         <span className="shrink-0 text-right text-xs text-ink/45 tabular-nums">
@@ -1562,10 +1620,15 @@ function RoundCard({ o, round, rounds, now }: { o: Stored<Order>; round: Round; 
       {o.mode !== "surplace" && <p className="-mt-1 font-semibold leading-tight">{o.name}</p>}
       <RoundTimer round={round} now={now} />
       <RoundLines lines={round.lines} />
-      {round.n === 0 && o.notes && <p className="rounded-lg bg-orange/12 px-2.5 py-1.5 text-xs text-ink/75">{o.notes}</p>}
-      <div className="flex items-center justify-between gap-2 border-t border-ink/10 pt-3">
+      {round.n === 0 && <AllergyFlag notes={o.notes} />}
+      {round.n === 0 && o.notes && <p className="rounded-lg bg-white/70 px-2.5 py-1.5 text-xs text-ink/75 break-words">{o.notes}</p>}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 pt-3">
         <span className="text-xs font-semibold text-ink/55">{o.mode === "surplace" && o.server ? o.server : ""}</span>
-        <PaidCoin o={o} />
+        <div className="ml-auto flex items-center gap-1.5">
+          {round.status === "nouvelle" && <AcceptButton onAccept={() => updateRound(o, round.n, { status: "preparation" })} />}
+          <PrintButton o={o} />
+          <PaidCoin o={o} />
+        </div>
       </div>
     </article>
   );
@@ -1575,8 +1638,9 @@ function RoundCard({ o, round, rounds, now }: { o: Stored<Order>; round: Round; 
 function TableRoundsCard({ o, rounds, now }: { o: Stored<Order>; rounds: Round[]; now: number }) {
   // The table's clock runs from its oldest round still waiting.
   const waiting = rounds.find((r) => !isDone(r.status));
+  const tone = rounds.some((r) => r.status === "nouvelle") ? CARD_TONE.nouvelle : rounds.some((r) => r.status === "preparation") ? CARD_TONE.preparation : CARD_TONE.terminee;
   return (
-    <article className="rounded-xl bg-white border border-ink/10 p-4 flex flex-col gap-3">
+    <article className={`rounded-xl border p-4 flex flex-col gap-3 transition-colors ${tone}`}>
       <div className="flex items-start justify-between gap-2">
         <OrderKind o={o} />
         <span className="shrink-0 text-right text-xs tabular-nums">
@@ -1605,9 +1669,16 @@ function TableRoundsCard({ o, rounds, now }: { o: Stored<Order>; rounds: Round[]
           );
         })}
       </ol>
-      <div className="flex items-center justify-between gap-2 border-t border-ink/10 pt-3">
+      <AllergyFlag notes={o.notes} />
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 pt-3">
         <span className="text-xs font-semibold text-ink/55">{o.mode === "surplace" && o.server ? o.server : ""}</span>
-        <PaidCoin o={o} />
+        <div className="ml-auto flex items-center gap-1.5">
+          {rounds.some((r) => r.status === "nouvelle") && (
+            <AcceptButton onAccept={() => rounds.forEach((r) => r.status === "nouvelle" && updateRound(o, r.n, { status: "preparation" }))} />
+          )}
+          <PrintButton o={o} />
+          <PaidCoin o={o} />
+        </div>
       </div>
     </article>
   );

@@ -4,6 +4,7 @@ import { dishName } from "../../data/menu";
 import { addedLines, list, onStoreChange, orderRounds, refresh, submit, update, updateRound, type Order, type Round, type Stored } from "../../lib/demoStore";
 import { computeCharges, useCharges } from "../../lib/charges";
 import { useMenu } from "../../lib/menuStore";
+import { printTicket } from "../../lib/ticket";
 import { promoDiscount, promosStore } from "../../lib/promos";
 import { tablesStore } from "../../lib/reservations";
 import { listTeam, onTeamChange, type Member } from "../../lib/team";
@@ -324,10 +325,26 @@ export function NewOrderDialog({
             </h2>
           </div>
           <div className="hidden sm:block">{stepTabs("order-steps")}</div>
-          <button onClick={close} aria-label={changed ? "Enregistrer et fermer" : "Fermer"} className="relative h-10 w-10 justify-self-end rounded-full text-ink/60 hover:bg-ink/5">
-            <span className="absolute left-1/2 top-1/2 h-[1.5px] w-5 -translate-x-1/2 bg-current rotate-45" />
-            <span className="absolute left-1/2 top-1/2 h-[1.5px] w-5 -translate-x-1/2 bg-current -rotate-45" />
-          </button>
+          <div className="flex items-center gap-1 justify-self-end">
+            {order && (
+              <button
+                onClick={() => printTicket(order)}
+                aria-label="Imprimer le ticket"
+                title="Imprimer le ticket"
+                className="flex h-10 items-center gap-2 rounded-full px-3 text-sm font-bold text-ink/70 hover:bg-ink/5"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5" aria-hidden="true">
+                  <path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2" strokeLinejoin="round" />
+                  <rect x="7" y="14" width="10" height="6" rx="1" strokeLinejoin="round" />
+                </svg>
+                <span className="hidden md:inline">Imprimer</span>
+              </button>
+            )}
+            <button onClick={close} aria-label={changed ? "Enregistrer et fermer" : "Fermer"} className="relative h-10 w-10 rounded-full text-ink/60 hover:bg-ink/5">
+              <span className="absolute left-1/2 top-1/2 h-[1.5px] w-5 -translate-x-1/2 bg-current rotate-45" />
+              <span className="absolute left-1/2 top-1/2 h-[1.5px] w-5 -translate-x-1/2 bg-current -rotate-45" />
+            </button>
+          </div>
         </header>
         {/* Phones: the steps get their own row under the title. */}
         <div className="flex justify-center border-b border-ink/10 py-2 sm:hidden">{stepTabs("order-steps-phone", true)}</div>
