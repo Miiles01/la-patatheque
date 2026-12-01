@@ -2,14 +2,19 @@ import { businessInfo } from "./business";
 import type { Order, OrderLine, Stored } from "./demoStore";
 import { menuStore } from "./menuStore";
 
-// Kitchen ticket for a thermal printer (80 mm roll), printed from the browser: customer, order number, date and time,
-// how it is served and paid, every dish with quantity, size and price, the customer's instructions in full,
-// allergy alerts that cannot be missed, and subtotal, discount, taxes and total.
+// Kitchen ticket for a thermal printer (80 mm roll), printed from the browser. Laid out like the
+// tickets the restaurant already gets from RestoMenu: header, customer, payment, order number,
+// one block per dish (category and price, quantity and dish, size), the customer's request, and
+// subtotal, tax, total and grand total.
 
-const money = (n: number) => n.toFixed(2).replace(".", ",");
+const money = (n: number) => `${n.toFixed(2).replace(".", ",")} $`;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-const dateFmt = new Intl.DateTimeFormat("fr-CA", { day: "numeric", month: "short", year: "numeric" });
-const timeFmt = new Intl.DateTimeFormat("fr-CA", { hour: "numeric", minute: "2-digit" });
+const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+/** « 27 nov. 2026, 5:44 PM », as on the RestoMenu tickets. */
+function stamp(d: Date) {
+  const h = d.getHours();
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}, ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
 
 /** Words that mean "careful: allergy" in the notes (French, English, Spanish). */
 export const ALLERGY = /allerg|alergi|anaphyl|arachide|peanut|cacahuate|\bnuts?\b|noix|gluten|lactose|fruits? de mer|shellfish|mariscos|c[oœ]liaque|celiac/i;
@@ -23,13 +28,12 @@ function categoryName(id?: string) {
 }
 
 function lineHtml(l: OrderLine) {
-  const cat = categoryName(l.category);
-  return `<div class="line">
-    ${cat ? `<div class="cat">${esc(cat.toUpperCase())}</div>` : ""}
-    <div class="row"><span class="dish">${l.qty}× ${esc(l.name.toUpperCase())}</span><span class="amt">${money(l.price * l.qty)}</span></div>
-    ${l.size ? `<div class="sub">TAILLE : ${esc(l.size)}</div>` : ""}
-    ${l.qty > 1 ? `<div class="sub">${l.qty} × ${money(l.price)}</div>` : ""}
-  </div>`;
+  const cat = categoryName(l.category) || "Plat";
+  return `<div class="item">
+    <div class="row"><span>${esc(cat.toUpperCase())}</span><span class="amt">${money(l.price * l.qty)}</span></div>
+    <div class="dish">${l.qty}X ${esc(l.name.toUpperCase())}</div>
+    ${l.size ? `<div class="size">TAILLE: ${esc(l.size)}</div>` : ""}
+  </div><hr>`;
 }
 
 /** A round added to the order later (« Ajout »): printed on its own, with only its dishes. */
@@ -41,61 +45,59 @@ export function ticketHtml(o: Stored<Order>, round?: TicketRound) {
   const when = new Date(ajout ? ajout.at : o.createdAt);
   const lines = ajout ? ajout.lines : o.lines;
   const num = o.id.replace(/^#/, "");
+  const street = info.address.split(",")[0].trim();
+  const paid = o.paid ? "PAYÉ" : o.mode === "livraison" ? "À PAYER À LA LIVRAISON" : "À PAYER AU COMPTOIR";
+  // The customer's request, flagged like on the RestoMenu tickets when it is about an allergy.
+  const request = o.notes && (!ajout || ajout.n === 0) ? o.notes.trim() : "";
   const allergy = hasAllergy(o.notes);
-  const paid = o.paid ? "PAYÉ" : "À PAYER AU COMPTOIR";
-  const rows: string[] = [];
-  const row = (a: string, b: string, cls = "") => rows.push(`<div class="row ${cls}"><span>${a}</span><span class="amt">${b}</span></div>`);
-  row("SOUS-TOTAL", money(o.subtotal));
-  if (o.discount > 0) row(`RABAIS${o.promoCode ? ` (${esc(o.promoCode)})` : ""}`, `−${money(o.discount)}`);
-  for (const c of o.charges ?? []) row(`${esc(c.name.toUpperCase())} (${c.percent} %)`, money(c.amount));
-  const totals = rows.join("");
-  const ajoutSubtotal = ajout ? ajout.lines.reduce((n, l) => n + l.price * l.qty, 0) : 0;
+  const flagged = request && allergy && !/\*allergie\*/i.test(request) ? `${request} *ALLERGIE*` : request;
+  const sub = ajout ? ajout.lines.reduce((n, l) => n + l.price * l.qty, 0) : o.subtotal;
+  const tax = ajout ? 0 : (o.charges ?? []).reduce((n, c) => n + c.amount, 0);
+
+  const customer =
+    o.mode === "surplace"
+      ? `<div class="big">TABLE ${esc(o.table ?? "")}</div>${o.server ? `<div>SERVEUR: ${esc(o.server.toUpperCase())}</div>` : ""}`
+      : `<div>${esc(o.name.toUpperCase())}</div>${o.address ? `<div>${esc(o.address.toUpperCase())}</div>` : ""}${o.phone ? `<div>TEL: ${esc(o.phone)}</div>` : ""}${o.mode === "emporter" ? `<div>POUR: ${esc((o.when || "Dès que possible").toUpperCase())}</div>` : ""}`;
+
+  const totals = ajout
+    ? `<div class="row"><span>SOUS-TOTAL AJOUT</span><span class="amt">${money(sub)}</span></div>`
+    : `<div class="row"><span>SOUS-TOTAL</span><span class="amt">${money(sub)}</span></div>
+${o.discount > 0 ? `<div class="row"><span>RABAIS${o.promoCode ? ` (${esc(o.promoCode)})` : ""}</span><span class="amt">−${money(o.discount)}</span></div>` : ""}
+<div class="row"><span>TAXE</span><span class="amt">${money(tax)}</span></div>
+<div class="row"><span>TOTAL</span><span class="amt">${money(o.total)}</span></div>
+<div class="row"><span>GRAND TOTAL</span><span class="amt">${money(o.total)}</span></div>`;
 
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Ticket #${esc(num)}</title><style>
 @page { size: 80mm auto; margin: 0; }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: #fff; color: #000; }
-body { width: 72mm; margin: 0 auto; padding: 3mm 0 6mm; font: 12.5px/1.3 "Arial Narrow", "Helvetica Neue", Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { width: 72mm; margin: 0 auto; padding: 4mm 0 8mm; font: 15px/1.35 "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif; font-stretch: condensed; text-transform: uppercase; }
 .c { text-align: center; }
-h1 { margin: 0 0 1mm; font-size: 17px; letter-spacing: .02em; }
-.muted { font-size: 11px; }
+h1 { margin: 0 0 1mm; font-size: 21px; font-weight: 400; letter-spacing: .03em; }
 hr { border: 0; border-top: 1px dashed #000; margin: 2.5mm 0; }
-.big { font-size: 15px; font-weight: 700; }
-.row { display: flex; justify-content: space-between; gap: 3mm; align-items: baseline; }
-.amt { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.line { margin: 2mm 0; break-inside: avoid; }
-.cat { font-size: 11px; letter-spacing: .04em; }
-.dish { font-weight: 700; font-size: 14px; }
-.sub { font-size: 11.5px; padding-left: 2mm; }
-.note { margin: 2mm 0; padding: 1.5mm 2mm; border: 1px solid #000; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
-.alert { margin: 2.5mm 0; padding: 2mm; background: #000; color: #fff; text-align: center; font-weight: 800; font-size: 18px; letter-spacing: .06em; }
-.alert small { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0; margin-top: .5mm; }
-.total { font-size: 16px; font-weight: 800; }
+.big { font-size: 18px; }
+.row { display: flex; justify-content: space-between; gap: 4mm; align-items: baseline; }
+.amt { white-space: nowrap; }
+.item { margin: 1mm 0; break-inside: avoid; }
+.dish { margin-top: 1mm; }
+.size, .req { text-transform: none; font-size: 14px; margin-top: 1mm; }
+.req { white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
+.totals .row { margin: .6mm 0; }
 </style></head><body>
 <div class="c"><h1>LA PATATHÈQUE</h1>
-<div class="muted">${esc(info.address)}</div>
-<div class="muted">TEL : ${esc(info.phoneDisplay)}</div></div>
+<div>${esc(street.toUpperCase())}, QC, CA</div>
+<div>TEL: ${esc(info.phoneDisplay)}</div>
+<div style="text-transform:none">${stamp(when)}</div></div>
 <hr>
-<div class="row"><span class="big">COMMANDE #${esc(num)}</span></div>
-${ajout ? `<div class="alert">AJOUT N° ${ajout.n}<small>Plats ajoutés à la commande</small></div>` : ""}
-<div>${dateFmt.format(when)}, ${timeFmt.format(when)}</div>
-<div class="big">${MODE[o.mode]}${o.mode === "surplace" && o.table ? ` · TABLE ${esc(o.table)}` : ""}</div>
-${o.mode !== "surplace" ? `<div>Pour : ${esc(o.when || "Dès que possible")}</div>` : o.server ? `<div>Serveur : ${esc(o.server)}</div>` : ""}
-<div>Paiement : <b>${paid}</b></div>
+${customer}
 <hr>
-${o.mode !== "surplace" ? `<div class="big">${esc(o.name)}</div>${o.phone ? `<div>TEL : ${esc(o.phone)}</div>` : ""}${o.email ? `<div>${esc(o.email)}</div>` : ""}${o.address ? `<div>${esc(o.address)}</div>` : ""}<hr>` : ""}
-${allergy ? `<div class="alert">*** ALLERGIE ***<small>Lire la demande du client</small></div>` : ""}
+<div class="c big">${paid}</div>
+<hr>
+<div class="c big">COMMANDE #${esc(num)} - ${ajout ? `AJOUT N° ${ajout.n}` : MODE[o.mode]}</div>
+<hr>
 ${lines.map(lineHtml).join("")}
-${o.notes ? `<hr><div class="muted">DEMANDE DU CLIENT :</div><div class="note">${esc(o.notes)}</div>` : ""}
-${allergy ? `<div class="alert">*** ALLERGIE ***</div>` : ""}
-<hr>
-${
-  ajout
-    ? `<div class="row total"><span>SOUS-TOTAL AJOUT</span><span class="amt">${money(ajoutSubtotal)}</span></div>`
-    : `${totals}<div class="row total"><span>TOTAL</span><span class="amt">${money(o.total)}</span></div>`
-}
-<hr>
-<div class="c muted">Merci et bon appétit !</div>
+${flagged ? `<div class="req">Demande du client: ${esc(flagged)}</div><hr>` : ""}
+<div class="totals">${totals}</div>
 </body></html>`;
 }
 

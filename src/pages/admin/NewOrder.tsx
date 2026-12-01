@@ -326,20 +326,6 @@ export function NewOrderDialog({
           </div>
           <div className="hidden sm:block">{stepTabs("order-steps")}</div>
           <div className="flex items-center gap-1 justify-self-end">
-            {order && (
-              <button
-                onClick={() => printTicket(order)}
-                aria-label="Imprimer le ticket"
-                title="Imprimer le ticket"
-                className="flex h-10 items-center gap-2 rounded-full px-3 text-sm font-bold text-ink/70 hover:bg-ink/5"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5" aria-hidden="true">
-                  <path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2" strokeLinejoin="round" />
-                  <rect x="7" y="14" width="10" height="6" rx="1" strokeLinejoin="round" />
-                </svg>
-                <span className="hidden md:inline">Imprimer</span>
-              </button>
-            )}
             <button onClick={close} aria-label={changed ? "Enregistrer et fermer" : "Fermer"} className="relative h-10 w-10 rounded-full text-ink/60 hover:bg-ink/5">
               <span className="absolute left-1/2 top-1/2 h-[1.5px] w-5 -translate-x-1/2 bg-current rotate-45" />
               <span className="absolute left-1/2 top-1/2 h-[1.5px] w-5 -translate-x-1/2 bg-current -rotate-45" />
@@ -800,7 +786,7 @@ export function NewOrderDialog({
 
                     {/* The button floats over the ticket; what scrolls behind it fades into the background. */}
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden lg:flex flex-col items-center bg-linear-to-b from-[#f3f1ee]/0 to-[#f3f1ee] to-55% px-6 pb-5 pt-12">
-                      <SendBar error={error} state={sendState} expanded={full} onExpand={() => setFull((v) => !v)} />
+                      <SendBar error={error} state={sendState} expanded={full} onExpand={() => setFull((v) => !v)} onPrint={order ? () => printTicket(order) : undefined} />
                     </div>
                   </section>
                 </div>
@@ -819,7 +805,7 @@ export function NewOrderDialog({
               </button>
             ) : (
               <div className="flex flex-col gap-2">
-                <SendBar error={error} state={sendState} />
+                <SendBar error={error} state={sendState} onPrint={order ? () => printTicket(order) : undefined} />
                 <button onClick={() => setView("menu")} className="py-1.5 text-sm font-bold text-ink/60">
                   ← Ajouter des plats
                 </button>
@@ -1052,9 +1038,12 @@ function SendBar({
   state,
   expanded,
   onExpand,
+  onPrint,
 }: {
   error: string;
   state: SendState;
+  /** Prints the order's ticket (once it has gone to the kitchen). */
+  onPrint?: () => void;
   /** Computer only: the ticket takes the whole width (the menu hides) or goes back to half. */
   expanded?: boolean;
   onExpand?: () => void;
@@ -1083,6 +1072,19 @@ function SendBar({
               ) : (
                 <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" strokeLinecap="round" strokeLinejoin="round" />
               )}
+            </svg>
+          </button>
+        )}
+        {onPrint && (
+          <button
+            onClick={onPrint}
+            aria-label="Imprimer le ticket"
+            title="Imprimer le ticket"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-ink/70 ring-1 ring-ink/10 transition-colors hover:bg-ink hover:text-paper"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5" aria-hidden="true">
+              <path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2" strokeLinejoin="round" />
+              <rect x="7" y="14" width="10" height="6" rx="1" strokeLinejoin="round" />
             </svg>
           </button>
         )}
