@@ -8,7 +8,7 @@ import { track } from "../lib/analytics";
 import { businessInfo, telHref } from "../lib/business";
 import { reservationSettings } from "../lib/reservations";
 import { asset } from "../lib/asset";
-import { ORDER_REDIRECT, orderRedirectUrl, useCart } from "../lib/cart";
+import { orderRedirectUrl, useCart } from "../lib/cart";
 import { submit as submitRecord } from "../lib/demoStore";
 import { useSend } from "../lib/useSend";
 import { useI18n } from "../lib/i18n";
@@ -161,7 +161,7 @@ export function OrderPage() {
     const external = orderRedirectUrl();
     if (external) window.location.replace(external);
   }, []);
-  if (!cart.modes.length && ORDER_REDIRECT) return <div className="min-h-[60vh]" aria-busy="true" />;
+  if (!cart.modes.length && orderRedirectUrl()) return <div className="min-h-[60vh]" aria-busy="true" />;
   if (!cart.modes.length) return <OrderingClosed />;
   return (
     <>

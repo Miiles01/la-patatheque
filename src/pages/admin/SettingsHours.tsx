@@ -5,7 +5,7 @@ import { essentialsStore, markEssential } from "../../lib/essentials";
 import { reservationSettings } from "../../lib/reservations";
 import { BookingRules } from "./Reservations";
 import type { AdminTab } from "../../lib/team";
-import { saveSettings, useSettings } from "../../lib/settings";
+import { saveSettings, useSettings, type OrderButton } from "../../lib/settings";
 import { DEFAULT_ORDER_SOUND, ORDER_SOUNDS, playOrderSound } from "../../lib/sounds";
 import { BackButton, Card, EssentialBanner, inputCls, SectionHead, Toggle } from "./ui";
 
@@ -56,7 +56,7 @@ export function SettingsView({ onOpen }: { onOpen: (tab: AdminTab) => void }) {
   const activeCharges = charges.filter((c) => c.enabled).length;
   const cards: { id: SettingsSection; title: string; status: string; on?: boolean }[] = [
     { id: "info", title: "Coordonnées", status: info.phoneDisplay || "Téléphone, courriel, adresse" },
-    { id: "orders", title: "Pickup en ligne", status: shop.pickup ? "Activé · commandes sur le site" : "Désactivé · Commander → RestoMenu", on: shop.pickup },
+    { id: "orders", title: "Bouton Commander", status: ORDER_BUTTON_STATUS[shop.orderButton](shop.externalUrl) },
     { id: "sound", title: "Notifications", status: sound ? `Nouvelle commande : ${sound.label}` : "Aucun son" },
     { id: "charges", title: "Taxes et frais", status: activeCharges ? `${activeCharges} actif${activeCharges > 1 ? "s" : ""}` : "Aucun actif" },
     { id: "reservations", title: "Réservations", status: reservations.enabled ? "Activées" : "Désactivées", on: reservations.enabled },
@@ -155,30 +155,122 @@ function InfoSection() {
   );
 }
 
+const host = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "").replace(/^order\./, "");
+  } catch {
+    return "lien externe";
+  }
+};
+
+const ORDER_BUTTON_STATUS: Record<OrderButton, (url: string) => string> = {
+  site: () => "Commandes sur le site",
+  menu: () => "Ouvre le menu",
+  external: (url) => `Vers ${host(url)}`,
+};
+
+const ORDER_BUTTONS: { id: OrderButton; title: string; desc: string }[] = [
+  {
+    id: "site",
+    title: "Commander sur le site",
+    desc: "Panier sur le site : les clients commandent et paient au comptoir en venant chercher leur commande (pickup). Les commandes arrivent dans ce panneau.",
+  },
+  {
+    id: "menu",
+    title: "Voir le menu",
+    desc: "Le bouton ouvre la page Menu, seulement pour consulter : pas de panier ni de commande en ligne.",
+  },
+  {
+    id: "external",
+    title: "Application externe",
+    desc: "Le bouton mène à une autre page de commande ou de livraison (RestoMenu, Uber Eats, DoorDash…).",
+  },
+];
+
+/**
+ * Where the site's « Commander » buttons go: ordering on the site, the menu, or an outside
+ * ordering or delivery page. Orders taken in the panel stay possible in every case.
+ */
 function OrdersSection() {
   const shop = useSettings();
   const essentials = essentialsStore.use();
+  const [url, setUrl] = useState(shop.externalUrl);
+  const [urlEn, setUrlEn] = useState(shop.externalUrlEn);
+  const [saved, setSaved] = useState(false);
+  const valid = (u: string) => /^https?:\/\/\S+\.\S+/i.test(u.trim());
+  const pick = (orderButton: OrderButton) => saveSettings({ orderButton, pickup: orderButton === "site" });
+
   return (
     <>
       <EssentialBanner
         done={essentials.pickup}
-        text="les clients commandent en ligne et viennent chercher leur commande au comptoir. Vérifiez que c'est bien ce que vous offrez."
+        text="choisissez où mène le bouton « Commander » du site, puis confirmez."
         onConfirm={() => markEssential("pickup")}
       />
-      <Card className="mb-5">
-        <div className="divide-y divide-ink/10 -my-5">
-          <Toggle
-            label="Pickup en ligne (cueillette au comptoir)"
-            desc={
-              shop.pickup
-                ? "Activé : les clients commandent sur le site et paient au comptoir en venant chercher leur commande. Les commandes arrivent dans ce panneau."
-                : "Désactivé : les boutons « Commander » du site mènent à votre page RestoMenu, comme avant. Les commandes prises dans le panneau restent possibles."
-            }
-            on={shop.pickup}
-            onChange={(v) => saveSettings({ pickup: v })}
-          />
-        </div>
-      </Card>
+      <p className="mb-4 max-w-2xl text-sm text-ink/60">Quand un client touche « Commander » sur le site, il est envoyé :</p>
+      <div role="radiogroup" aria-label="Bouton Commander" className="mb-5 grid max-w-4xl gap-3 md:grid-cols-3">
+        {ORDER_BUTTONS.map((o) => {
+          const on = shop.orderButton === o.id;
+          return (
+            <button
+              key={o.id}
+              role="radio"
+              aria-checked={on}
+              onClick={() => pick(o.id)}
+              className={`flex flex-col gap-2 rounded-2xl border-2 p-5 text-left transition-colors ${on ? "border-red-600 bg-red-600/[0.04]" : "border-ink/10 bg-white hover:border-ink/30"}`}
+            >
+              <span className="flex items-center gap-2.5">
+                <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${on ? "border-red-600" : "border-ink/25"}`}>
+                  {on && <span className="h-2.5 w-2.5 rounded-full bg-red-600" />}
+                </span>
+                <span className="font-display font-bold text-lg leading-tight">{o.title}</span>
+              </span>
+              <span className="text-sm text-ink/60">{o.desc}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {shop.orderButton === "external" && (
+        <Card className="max-w-4xl">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!valid(url) || (urlEn.trim() && !valid(urlEn))) return;
+              saveSettings({ externalUrl: url.trim(), externalUrlEn: urlEn.trim() });
+              setSaved(true);
+              window.setTimeout(() => setSaved(false), 2000);
+            }}
+            className="flex flex-col gap-4"
+          >
+            <label className="flex flex-col gap-1.5 text-sm font-medium">
+              Lien de la page de commande
+              <input value={url} onChange={(e) => setUrl(e.target.value)} type="url" placeholder="https://…" className={inputCls} />
+              {url.trim() && !valid(url) && <span className="text-xs font-semibold text-red-600">Un lien complet, qui commence par https://</span>}
+            </label>
+            <label className="flex flex-col gap-1.5 text-sm font-medium">
+              Lien en anglais (facultatif)
+              <input value={urlEn} onChange={(e) => setUrlEn(e.target.value)} type="url" placeholder="Vide : le même lien" className={inputCls} />
+              <span className="text-xs font-normal text-ink/45">Pour les visiteurs qui lisent le site en anglais.</span>
+            </label>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                disabled={!valid(url) || (!!urlEn.trim() && !valid(urlEn)) || (url.trim() === shop.externalUrl && urlEn.trim() === shop.externalUrlEn)}
+                className="rounded-full bg-red-600 px-6 py-3 text-sm font-bold text-paper hover:bg-red-700 disabled:opacity-40"
+              >
+                Enregistrer les liens
+              </button>
+              {saved && <span className="text-sm font-semibold text-green-700">Enregistré ✓</span>}
+              {valid(url) && (
+                <a href={url.trim()} target="_blank" rel="noreferrer" className="text-sm font-bold text-red-600 hover:underline underline-offset-4">
+                  Tester le lien ↗
+                </a>
+              )}
+            </div>
+          </form>
+        </Card>
+      )}
     </>
   );
 }

@@ -1,22 +1,18 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { track } from "./analytics";
 import { getSettings, useSettings } from "./settings";
-import { restaurant } from "../data/menu";
 
 /**
- * The restaurant's RestoMenu page, which still takes their orders. While « Pickup en ligne »
- * is off (Paramètres), every « Commander » button sends customers there; switched on, they
- * order on this site. Set to null to stop sending anyone to RestoMenu.
+ * The outside ordering page « Commander » sends customers to, when Paramètres → Bouton Commander
+ * is set to « Application externe » (RestoMenu, a delivery app…), in the visitor's language.
+ * null when the button orders on the site or opens the menu.
  */
-export const ORDER_REDIRECT: string | null = restaurant.orderUrl;
-
-/** Where « Commander » goes when the site's own ordering is off: RestoMenu, in the visitor's language. */
 export function orderRedirectUrl(lang?: "fr" | "en"): string | null {
-  if (!ORDER_REDIRECT) return null;
   const s = getSettings();
-  if (s.pickup || s.delivery) return null;
+  if (s.orderButton !== "external") return null;
   const en = lang ? lang === "en" : typeof document !== "undefined" && document.documentElement.lang.startsWith("en");
-  return en ? ORDER_REDIRECT.replace("/fr/", "/en/") : ORDER_REDIRECT;
+  const url = (en && s.externalUrlEn.trim()) || s.externalUrl.trim();
+  return /^https?:\/\//i.test(url) ? url : null;
 }
 
 export type CartLine = { key: string; name: string; size?: string; price: number; qty: number; category?: string };
@@ -119,7 +115,8 @@ export function useOnlineOrdering() {
   return useCart().modes.length > 0;
 }
 
-/** Whether « Commander » buttons show: ordering here, or on RestoMenu for now. */
+/** Whether « Commander » buttons show: ordering here, or on the outside ordering page. */
 export function useCanOrder() {
-  return useOnlineOrdering() || !!ORDER_REDIRECT;
+  useSettings(); // re-reads when Paramètres changes the button
+  return useOnlineOrdering() || !!orderRedirectUrl();
 }
