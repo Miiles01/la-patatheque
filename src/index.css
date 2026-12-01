@@ -97,3 +97,28 @@ body {
     animation: none;
   }
 }
+
+/* Kitchen cards, « Plein » look (Commandes → Cuisine → Filtres): solid orange or green with
+   white text. Unlayered, so it wins over the text colours set on the card's contents. */
+.kcard-solid {
+  color: #fff;
+}
+.kcard-solid *:not(button):not(button *) {
+  color: inherit;
+}
+.kcard-solid .knote {
+  background: rgb(255 255 255 / 0.18);
+}
+.kcard-solid button {
+  background: rgb(255 255 255 / 0.2);
+  color: #fff;
+}
+.kcard-solid button:hover {
+  background: rgb(255 255 255 / 0.32);
+}
+/* Accept and « Payée » (when paid) stand out in white. */
+.kcard-solid button[data-accept],
+.kcard-solid button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--color-green-700, #15803d);
+}

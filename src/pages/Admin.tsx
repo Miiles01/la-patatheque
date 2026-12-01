@@ -1505,6 +1505,21 @@ function KitchenFilterMenu({
               {group === "envois" ? "Une carte par envoi : une table qui recommande a une nouvelle carte." : "Une carte par table, avec chaque envoi et où il en est."}
             </p>
 
+            <p className="mt-4 text-xs font-bold uppercase tracking-wider text-ink/45">Couleur des cartes</p>
+            <div className="mt-2 grid grid-cols-4 gap-1.5">
+              {CARD_LOOKS.map((l) => (
+                <button key={l.id} onClick={() => onChange({ look: l.id })} aria-pressed={filters.look === l.id} className="flex flex-col items-center gap-1.5">
+                  {/* A small new (orange) and accepted (green) card in that look. */}
+                  <span className={`flex w-full gap-1 rounded-lg p-1 ring-2 transition-colors ${filters.look === l.id ? "ring-ink" : "ring-transparent hover:ring-ink/20"}`}>
+                    {(["nouvelle", "preparation"] as const).map((st) => (
+                      <span key={st} className={`h-7 flex-1 rounded border ${cardTone(l.id, st)}`} />
+                    ))}
+                  </span>
+                  <span className={`text-[11px] font-bold ${filters.look === l.id ? "text-ink" : "text-ink/55"}`}>{l.label}</span>
+                </button>
+              ))}
+            </div>
+
             <p className="mt-4 text-xs font-bold uppercase tracking-wider text-ink/45">Commandes</p>
             <div className="mt-2 flex flex-col gap-2">
               {(
@@ -1547,13 +1562,23 @@ function KitchenFilterMenu({
 /**
  * Card colour by where the order stands, so a new one cannot be mistaken for an old one:
  * orange = new, waiting to be accepted · green = accepted (being prepared) · white = finished.
+ * Four looks, picked in the kitchen's Filtres (« Plein » by default).
  */
-const CARD_TONE: Record<OrderStatus, string> = {
-  nouvelle: "bg-orange/25 border-orange ring-2 ring-orange/40",
-  preparation: "bg-green-700/10 border-green-700/45",
-  prete: "bg-white border-ink/10",
-  terminee: "bg-white border-ink/10",
-};
+type CardLook = "plein" | "doux" | "ligne" | "aucun";
+const CARD_LOOKS: { id: CardLook; label: string }[] = [
+  { id: "plein", label: "Plein" },
+  { id: "doux", label: "Doux" },
+  { id: "ligne", label: "Ligne" },
+  { id: "aucun", label: "Blanc" },
+];
+const WHITE_CARD = "bg-white border-ink/10";
+function cardTone(look: CardLook, status: OrderStatus) {
+  if (look === "aucun" || isDone(status)) return WHITE_CARD;
+  const isNew = status === "nouvelle";
+  if (look === "plein") return isNew ? "kcard-solid bg-orange border-orange" : "kcard-solid bg-green-700 border-green-700";
+  if (look === "ligne") return `${WHITE_CARD} border-t-[5px] ${isNew ? "border-t-orange" : "border-t-green-700"}`;
+  return isNew ? "bg-orange/25 border-orange ring-2 ring-orange/40" : "bg-green-700/10 border-green-700/45";
+}
 
 /** « Accepter »: the order is taken (it turns green and moves to « En préparation »). */
 function AcceptButton({ onAccept }: { onAccept: () => void }) {
@@ -1564,6 +1589,7 @@ function AcceptButton({ onAccept }: { onAccept: () => void }) {
         onAccept();
       }}
       onPointerDown={(e) => e.stopPropagation()}
+      data-accept
       className="inline-flex h-10 items-center gap-1.5 rounded-full bg-green-700 px-4 text-xs font-bold text-paper hover:bg-green-800 transition-colors"
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="h-4 w-4" aria-hidden="true">
@@ -1602,9 +1628,9 @@ function AllergyFlag({ notes }: { notes?: string }) {
 }
 
 /** Kitchen card for one round of an order: who it is for, when, and the dishes. */
-function RoundCard({ o, round, rounds, now }: { o: Stored<Order>; round: Round; rounds: number; now: number }) {
+function RoundCard({ o, round, rounds, now, look }: { o: Stored<Order>; round: Round; rounds: number; now: number; look: CardLook }) {
   return (
-    <article className={`rounded-xl border p-4 flex flex-col gap-3 transition-colors ${CARD_TONE[round.status]}`}>
+    <article className={`rounded-xl border p-4 flex flex-col gap-3 transition-colors ${cardTone(look, round.status)}`}>
       <div className="flex items-start justify-between gap-2">
         <OrderKind o={o} />
         <span className="shrink-0 text-right text-xs text-ink/45 tabular-nums">
@@ -1621,7 +1647,7 @@ function RoundCard({ o, round, rounds, now }: { o: Stored<Order>; round: Round; 
       <RoundTimer round={round} now={now} />
       <RoundLines lines={round.lines} />
       {round.n === 0 && <AllergyFlag notes={o.notes} />}
-      {round.n === 0 && o.notes && <p className="rounded-lg bg-white/70 px-2.5 py-1.5 text-xs text-ink/75 break-words">{o.notes}</p>}
+      {round.n === 0 && o.notes && <p className="knote rounded-lg bg-white/70 px-2.5 py-1.5 text-xs text-ink/75 break-words">{o.notes}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 pt-3">
         <span className="text-xs font-semibold text-ink/55">{o.mode === "surplace" && o.server ? o.server : ""}</span>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
@@ -1635,10 +1661,10 @@ function RoundCard({ o, round, rounds, now }: { o: Stored<Order>; round: Round; 
 }
 
 /** Kitchen card for a whole table: every round with where it stands. */
-function TableRoundsCard({ o, rounds, now }: { o: Stored<Order>; rounds: Round[]; now: number }) {
+function TableRoundsCard({ o, rounds, now, look }: { o: Stored<Order>; rounds: Round[]; now: number; look: CardLook }) {
   // The table's clock runs from its oldest round still waiting.
   const waiting = rounds.find((r) => !isDone(r.status));
-  const tone = rounds.some((r) => r.status === "nouvelle") ? CARD_TONE.nouvelle : rounds.some((r) => r.status === "preparation") ? CARD_TONE.preparation : CARD_TONE.terminee;
+  const tone = cardTone(look, rounds.some((r) => r.status === "nouvelle") ? "nouvelle" : rounds.some((r) => r.status === "preparation") ? "preparation" : "terminee");
   return (
     <article className={`rounded-xl border p-4 flex flex-col gap-3 transition-colors ${tone}`}>
       <div className="flex items-start justify-between gap-2">
@@ -1794,8 +1820,10 @@ type KitchenFilters = {
   pickup: boolean;
   /** Keep finished, paid orders on the board instead of moving them to the day's history. */
   keepDone: boolean;
+  /** How the cards show where they stand (colour). */
+  look: CardLook;
 };
-const DEFAULT_FILTERS: KitchenFilters = { tables: true, pickup: true, keepDone: false };
+const DEFAULT_FILTERS: KitchenFilters = { tables: true, pickup: true, keepDone: false, look: "plein" };
 /** A finished and paid round stays this long on the board (in case of a wrong tap), then goes to the history. */
 const LEAVE_AFTER = 60_000;
 const GROUPS: { id: KitchenGroup; label: string; icon: ReactNode }[] = [
@@ -1917,7 +1945,7 @@ function Orders({ orders, user }: { orders: Stored<Order>[]; user: Member }) {
     const status = STATUS_ORDER[Math.min(...rounds.map((r) => STATUS_ORDER.indexOf(r.status === "prete" ? "terminee" : r.status)))];
     return [{ key: o.id, status, rank: o.rank, at: o.createdAt, o, rounds }];
   });
-  const filtered = filters.keepDone || !filters.tables || !filters.pickup || group !== "envois";
+  const filtered = filters.keepDone || !filters.tables || !filters.pickup || group !== "envois" || filters.look !== DEFAULT_FILTERS.look;
   const [history, setHistory] = useState(false);
   // The board ticks every 30 s; a paid order that just finished is checked again right after its minute.
   useEffect(() => {
@@ -2025,7 +2053,11 @@ function Orders({ orders, user }: { orders: Stored<Order>[]; user: Member }) {
         <KitchenBoard
           items={kitchenItems}
           renderCard={(it) =>
-            it.round ? <RoundCard o={it.o} round={it.round} rounds={it.rounds.length} now={now} /> : <TableRoundsCard o={it.o} rounds={it.rounds} now={now} />
+            it.round ? (
+              <RoundCard o={it.o} round={it.round} rounds={it.rounds.length} now={now} look={filters.look} />
+            ) : (
+              <TableRoundsCard o={it.o} rounds={it.rounds} now={now} look={filters.look} />
+            )
           }
           doneNote={
             hidden > 0 ? (
