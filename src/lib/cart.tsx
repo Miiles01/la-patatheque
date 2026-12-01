@@ -1,18 +1,20 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { track } from "./analytics";
-import { useSettings } from "./settings";
+import { getSettings, useSettings } from "./settings";
 import { restaurant } from "../data/menu";
 
 /**
- * TEMPORARY: while the site's own ordering is being set up, every « Commander » button
- * sends customers to the restaurant's RestoMenu page, which still takes their orders.
- * Set to null to switch back to ordering on this site (Paramètres → Commandes en ligne).
+ * The restaurant's RestoMenu page, which still takes their orders. While « Pickup en ligne »
+ * is off (Paramètres), every « Commander » button sends customers there; switched on, they
+ * order on this site. Set to null to stop sending anyone to RestoMenu.
  */
 export const ORDER_REDIRECT: string | null = restaurant.orderUrl;
 
-/** The RestoMenu page in the visitor's language (the site's FR/EN switch). */
+/** Where « Commander » goes when the site's own ordering is off: RestoMenu, in the visitor's language. */
 export function orderRedirectUrl(lang?: "fr" | "en"): string | null {
   if (!ORDER_REDIRECT) return null;
+  const s = getSettings();
+  if (s.pickup || s.delivery) return null;
   const en = lang ? lang === "en" : typeof document !== "undefined" && document.documentElement.lang.startsWith("en");
   return en ? ORDER_REDIRECT.replace("/fr/", "/en/") : ORDER_REDIRECT;
 }
@@ -65,8 +67,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Cart>(() => {
     const { lines } = state;
-    // While orders go to RestoMenu, the site's own cart stays off.
-    const modes: OrderMode[] = ORDER_REDIRECT ? [] : [...(settings.pickup ? ["emporter" as const] : []), ...(settings.delivery ? ["livraison" as const] : [])];
+    const modes: OrderMode[] = [...(settings.pickup ? ["emporter" as const] : []), ...(settings.delivery ? ["livraison" as const] : [])];
     const mode = modes.includes(state.mode) ? state.mode : modes[0];
     return {
       lines,

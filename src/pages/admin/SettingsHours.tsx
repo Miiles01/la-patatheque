@@ -56,7 +56,7 @@ export function SettingsView({ onOpen }: { onOpen: (tab: AdminTab) => void }) {
   const activeCharges = charges.filter((c) => c.enabled).length;
   const cards: { id: SettingsSection; title: string; status: string; on?: boolean }[] = [
     { id: "info", title: "Coordonnées", status: info.phoneDisplay || "Téléphone, courriel, adresse" },
-    { id: "orders", title: "Commandes en ligne", status: shop.pickup ? "Activées" : "Désactivées", on: shop.pickup },
+    { id: "orders", title: "Pickup en ligne", status: shop.pickup ? "Activé · commandes sur le site" : "Désactivé · Commander → RestoMenu", on: shop.pickup },
     { id: "sound", title: "Notifications", status: sound ? `Nouvelle commande : ${sound.label}` : "Aucun son" },
     { id: "charges", title: "Taxes et frais", status: activeCharges ? `${activeCharges} actif${activeCharges > 1 ? "s" : ""}` : "Aucun actif" },
     { id: "reservations", title: "Réservations", status: reservations.enabled ? "Activées" : "Désactivées", on: reservations.enabled },
@@ -82,10 +82,10 @@ export function SettingsView({ onOpen }: { onOpen: (tab: AdminTab) => void }) {
       <SectionHead title="Paramètres" desc="Les réglages de votre restaurant. Touchez une carte pour l'ouvrir." />
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
         {cards.map((c) => (
+          <div key={c.id} className="relative">
           <button
-            key={c.id}
             onClick={() => setSection(c.id)}
-            className="group flex aspect-square flex-col justify-between rounded-2xl border border-ink/10 bg-white p-5 text-left transition-colors hover:border-ink/30"
+            className="group flex aspect-square w-full flex-col justify-between rounded-2xl border border-ink/10 bg-white p-5 text-left transition-colors hover:border-ink/30"
           >
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600/[0.08] text-red-600 transition-colors group-hover:bg-red-600 group-hover:text-paper">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-6 w-6" aria-hidden="true">
@@ -100,6 +100,21 @@ export function SettingsView({ onOpen }: { onOpen: (tab: AdminTab) => void }) {
               </span>
             </span>
           </button>
+          {/* Pickup is switched right from its card, without opening it. */}
+          {c.id === "orders" && (
+            <label className="absolute right-4 top-4 cursor-pointer" title={shop.pickup ? "Désactiver le pickup en ligne" : "Activer le pickup en ligne"}>
+              <input
+                type="checkbox"
+                checked={shop.pickup}
+                onChange={(e) => saveSettings({ pickup: e.target.checked })}
+                aria-label="Pickup en ligne"
+                className="peer sr-only"
+              />
+              <span className="block h-7 w-12 rounded-full bg-ink/15 transition-colors peer-checked:bg-green-700 peer-focus-visible:ring-4 peer-focus-visible:ring-red-600/20" />
+              <span className="pointer-events-none absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+            </label>
+          )}
+          </div>
         ))}
       </div>
     </>
@@ -167,11 +182,11 @@ function OrdersSection() {
       <Card className="mb-5">
         <div className="divide-y divide-ink/10 -my-5">
           <Toggle
-            label="Commandes en ligne (cueillette au comptoir)"
+            label="Pickup en ligne (cueillette au comptoir)"
             desc={
               shop.pickup
-                ? "Activées : les clients commandent sur le site et paient au comptoir en venant chercher leur commande."
-                : "Désactivées : le site n'affiche ni panier ni bouton Commander, et le menu se consulte sans commander. Les commandes prises dans le panneau restent possibles."
+                ? "Activé : les clients commandent sur le site et paient au comptoir en venant chercher leur commande. Les commandes arrivent dans ce panneau."
+                : "Désactivé : les boutons « Commander » du site mènent à votre page RestoMenu, comme avant. Les commandes prises dans le panneau restent possibles."
             }
             on={shop.pickup}
             onChange={(v) => saveSettings({ pickup: v })}

@@ -161,7 +161,7 @@ export function OrderPage() {
     const external = orderRedirectUrl();
     if (external) window.location.replace(external);
   }, []);
-  if (ORDER_REDIRECT) return <div className="min-h-[60vh]" aria-busy="true" />;
+  if (!cart.modes.length && ORDER_REDIRECT) return <div className="min-h-[60vh]" aria-busy="true" />;
   if (!cart.modes.length) return <OrderingClosed />;
   return (
     <>

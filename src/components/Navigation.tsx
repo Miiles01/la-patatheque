@@ -30,7 +30,7 @@ export const SOCIALS = [
   { label: "YouTube", href: "https://youtube.com/@lapatatheque", icon: <YouTubeIcon /> },
 ];
 
-/** Order buttons: to RestoMenu for now (ORDER_REDIRECT), else the order page, or the menu while ordering is off. */
+/** Order buttons: the order page while « Pickup en ligne » is on, RestoMenu while it is off. */
 export function commander(from: string) {
   track("commander_click", { from });
   const external = orderRedirectUrl();
@@ -41,6 +41,7 @@ export function commander(from: string) {
 /** Where an order link points (for its href): RestoMenu in the site's language for now, else the order page or the menu. */
 export function useOrderHref() {
   const { lang } = useI18n();
+  useCart(); // re-reads when Paramètres turns pickup on or off
   return (canOrder: boolean) => orderRedirectUrl(lang) ?? routeHref(canOrder ? "/commander" : "/menu");
 }
 
