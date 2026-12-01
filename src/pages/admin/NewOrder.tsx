@@ -7,7 +7,7 @@ import { useMenu } from "../../lib/menuStore";
 import { printTicket } from "../../lib/ticket";
 import { promoDiscount, promosStore } from "../../lib/promos";
 import { tablesStore } from "../../lib/reservations";
-import { listTeam, onTeamChange, type Member } from "../../lib/team";
+import { isSharedProfile, listTeam, onTeamChange, type Member } from "../../lib/team";
 import { markOrderTakenHere } from "./live";
 import { inputCls, SegmentedTabs } from "./ui";
 import { LogoMark } from "../../components/LogoMark";
@@ -62,8 +62,9 @@ export function NewOrderDialog({
   const [when, setWhen] = useState(order && order.mode !== "surplace" ? order.when : "");
   const [notes, setNotes] = useState(order?.notes ?? "");
   // Only waiters can be picked (not the owner). A waiter taking the order is chosen by default.
-  const waiters = () => listTeam().filter((m) => m.active && !m.owner && m.role === "serveur");
-  const [server, setServer] = useState(order?.server ?? (user.role === "serveur" && !user.owner ? user.name : ""));
+  // Shared accounts (« Serveurs ») are not people: never offered as the waiter, nor chosen by default.
+  const waiters = () => listTeam().filter((m) => m.active && !m.owner && m.role === "serveur" && !isSharedProfile(m));
+  const [server, setServer] = useState(order?.server ?? (user.role === "serveur" && !user.owner && !isSharedProfile(user) ? user.name : ""));
   const [team, setTeam] = useState(waiters);
   useEffect(() => onTeamChange(() => setTeam(waiters())), []);
   const servers = [...new Set([server, ...team.map((m) => m.name)].filter(Boolean))];

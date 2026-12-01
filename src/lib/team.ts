@@ -69,13 +69,34 @@ export function memberTabs(m: Member): AdminTab[] {
   return (m.tabs ?? ROLES[m.role].tabs).filter((t) => t !== "team");
 }
 
+/**
+ * Accounts the whole kitchen or all the waiters share, ready to switch on in Équipe: a fixed
+ * number to sign in with, and only the pages they need. The owner sets the password when
+ * switching one on.
+ */
+export const SHARED_PROFILES: { key: "cuisine" | "serveurs"; name: string; email: string; employeeNumber: string; role: Role; tabs: AdminTab[]; who: string }[] = [
+  { key: "cuisine", name: "Cuisine", email: "cuisine@patatheque.ca", employeeNumber: "200", role: "cuisine", tabs: ["orders", "reservations", "menu", "hours"], who: "Toute la cuisine" },
+  { key: "serveurs", name: "Serveurs", email: "serveurs@patatheque.ca", employeeNumber: "300", role: "serveur", tabs: ["orders", "reservations", "menu", "hours"], who: "Tous les serveurs" },
+];
+
+/** Demo only: the shared accounts come switched on with these passwords so the demo can be tried. */
+export const SHARED_DEMO_PASSWORD: Record<"cuisine" | "serveurs", string> = { cuisine: "Cuisine200", serveurs: "Serveurs300" };
+
+/** One of the shared accounts (not a person: never listed as a waiter). */
+export const isSharedProfile = (m: Pick<Member, "email" | "employeeNumber">) =>
+  SHARED_PROFILES.some((p) => p.employeeNumber === m.employeeNumber && p.email === m.email.toLowerCase());
+
 export const OWNER_EMAIL = "admin@patatheque.ca";
 export const OWNER_NUMBER = "100";
 
 /** Next number after the highest one in use (owner is 100, staff 101, 102…). */
 export function nextEmployeeNumber(team: Pick<Member, "employeeNumber">[]) {
-  const used = team.map((m) => Number(m.employeeNumber)).filter((n) => Number.isFinite(n));
-  return String(Math.max(Number(OWNER_NUMBER), ...used) + 1);
+  // The shared accounts' numbers (200, 300) don't count, and are never handed out.
+  const shared = SHARED_PROFILES.map((p) => p.employeeNumber);
+  const used = team.map((m) => m.employeeNumber).filter((n) => !shared.includes(n)).map(Number).filter((n) => Number.isFinite(n));
+  let next = Math.max(Number(OWNER_NUMBER), ...used) + 1;
+  while (shared.includes(String(next)) || team.some((m) => m.employeeNumber === String(next))) next++;
+  return String(next);
 }
 /** Demo only: pre-filled on the login screen so the client can walk in. */
 export const OWNER_DEMO_PASSWORD = "Patatheque2026";
@@ -177,6 +198,43 @@ export function ensureOwner() {
 }
 
 async function seedOwner() {
+  await seedOwnerOnly();
+  await seedSharedDemo();
+}
+
+/** Demo: the shared Cuisine and Serveurs accounts, switched on, once (deleting them sticks). */
+async function seedSharedDemo() {
+  const FLAG = "patatheque-demo-shared-seeded";
+  try {
+    if (localStorage.getItem(FLAG)) return;
+  } catch {
+    return;
+  }
+  const team = listTeam();
+  const add: Member[] = [];
+  for (const p of SHARED_PROFILES) {
+    if (team.some((m) => m.employeeNumber === p.employeeNumber || m.email === p.email)) continue;
+    add.push({
+      id: `shared-${p.key}`,
+      name: p.name,
+      email: p.email,
+      employeeNumber: p.employeeNumber,
+      role: p.role,
+      tabs: p.tabs,
+      passwordHash: await hashPassword(p.email, SHARED_DEMO_PASSWORD[p.key]),
+      active: true,
+      createdAt: new Date().toISOString(),
+    });
+  }
+  if (add.length) save([...listTeam(), ...add]);
+  try {
+    localStorage.setItem(FLAG, "1");
+  } catch {
+    // ignore
+  }
+}
+
+async function seedOwnerOnly() {
   if (listTeam().some((m) => m.owner)) return;
   const passwordHash = await hashPassword(OWNER_EMAIL, OWNER_DEMO_PASSWORD);
   if (listTeam().some((m) => m.owner)) return;

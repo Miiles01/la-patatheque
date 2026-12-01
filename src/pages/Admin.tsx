@@ -54,6 +54,9 @@ import {
   ROLES,
   setPassword,
   setupOwner,
+  SHARED_DEMO_PASSWORD,
+  SHARED_PROFILES,
+  isSharedProfile,
   signOut,
   updateMember,
   type AdminTab,
@@ -2333,6 +2336,141 @@ function PasswordInput({ value, onChange }: { value: string; onChange: (v: strin
   );
 }
 
+/**
+ * The two shared accounts every restaurant gets (whole kitchen, all waiters): a fixed number
+ * and only Commandes, Réservations, Menu and Horaires. On the real site the owner switches
+ * one on by giving it a password; the demo has them on already.
+ */
+function SharedAccess({ team, onCreated }: { team: Member[]; onCreated: (c: { email: string; number: string; password: string }) => void }) {
+  const [opening, setOpening] = useState<string | null>(null);
+  const [pw, setPw] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function activate(p: (typeof SHARED_PROFILES)[number]) {
+    setError("");
+    setBusy(true);
+    try {
+      const existing = team.find((m) => m.employeeNumber === p.employeeNumber && m.email === p.email);
+      if (existing) {
+        // Switched off earlier: a new password, and on again.
+        await setPassword(existing.id, pw);
+        updateMember(existing.id, { active: true });
+      } else {
+        await addMember({ name: p.name, email: p.email, employeeNumber: p.employeeNumber, role: p.role, password: pw, tabs: p.tabs });
+      }
+      onCreated({ email: p.name, number: p.employeeNumber, password: pw });
+      setOpening(null);
+      setPw("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erreur");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="mb-8">
+      <h2 className="font-display font-bold text-lg">Accès partagés</h2>
+      <p className="mb-3 text-sm text-ink/55">
+        Un seul accès pour toute la cuisine et un pour tous les serveurs : ils voient seulement Commandes, Réservations, Menu et Horaires.
+      </p>
+      <div className="grid gap-3 md:grid-cols-2">
+        {SHARED_PROFILES.map((p) => {
+          const m = team.find((x) => x.employeeNumber === p.employeeNumber && x.email === p.email);
+          const on = !!m?.active;
+          const open = opening === p.key;
+          return (
+            <div key={p.key} className={`rounded-2xl border bg-white p-5 ${on ? "border-green-700/30" : "border-ink/10"}`}>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="font-display text-xl font-bold">{p.name}</p>
+                  <p className="text-sm text-ink/55">{p.who}</p>
+                </div>
+                <span className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${on ? "bg-green-700/10 text-green-800" : "bg-ink/5 text-ink/55"}`}>
+                  <span className={`h-2 w-2 rounded-full ${on ? "bg-green-600" : "bg-ink/25"}`} />
+                  {on ? "Actif" : m ? "Désactivé" : "Pas encore activé"}
+                </span>
+              </div>
+              <p className="mt-3 text-sm">
+                No d'employé <span className="rounded-md bg-ink px-2 py-0.5 font-mono font-bold text-paper">{p.employeeNumber}</span>
+              </p>
+              <p className="mt-1.5 text-xs text-ink/50">Commandes · Réservations · Menu · Horaires</p>
+              {!live && on && (
+                <p className="mt-2 text-xs text-ink/50">
+                  Démo : mot de passe <span className="font-mono font-bold text-ink">{SHARED_DEMO_PASSWORD[p.key]}</span>
+                </p>
+              )}
+
+              {open ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (pw.length >= 4) activate(p);
+                  }}
+                  className="mt-4 flex flex-col gap-2"
+                >
+                  <label className="flex flex-col gap-1.5 text-sm font-medium">
+                    Mot de passe de l'accès {p.name}
+                    <div className="flex gap-2">
+                      <input value={pw} onChange={(e) => setPw(e.target.value)} autoFocus autoComplete="new-password" className={`${inputCls} font-mono`} />
+                      <button type="button" onClick={() => setPw(generatePassword())} className="shrink-0 rounded-xl bg-ink px-3 text-xs font-bold text-paper">
+                        Générer
+                      </button>
+                    </div>
+                    <span className="text-xs font-normal text-ink/45">4 caractères minimum. Toute l'équipe {p.key === "cuisine" ? "de cuisine" : "de service"} l'utilisera.</span>
+                  </label>
+                  {error && <p className="text-sm text-red-600">{error}</p>}
+                  <div className="flex gap-2">
+                    <button type="submit" disabled={pw.length < 4 || busy} className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-paper hover:bg-red-700 disabled:opacity-40">
+                      {busy ? "…" : m ? "Réactiver l'accès" : "Activer l'accès"}
+                    </button>
+                    <button type="button" onClick={() => setOpening(null)} className="rounded-full px-4 py-2.5 text-sm font-bold text-ink/55 hover:bg-ink/5">
+                      Annuler
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {!on && (
+                    <button
+                      onClick={() => {
+                        setOpening(p.key);
+                        setPw("");
+                        setError("");
+                      }}
+                      className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-paper hover:bg-red-700"
+                    >
+                      Activer
+                    </button>
+                  )}
+                  {on && m && (
+                    <>
+                      <button
+                        onClick={() => {
+                          setOpening(p.key);
+                          setPw("");
+                          setError("");
+                        }}
+                        className="rounded-full bg-ink/5 px-4 py-2.5 text-sm font-bold hover:bg-ink/10"
+                      >
+                        Nouveau mot de passe
+                      </button>
+                      <button onClick={() => updateMember(m.id, { active: false })} className="rounded-full px-4 py-2.5 text-sm font-bold text-red-600 hover:bg-red-600/10">
+                        Désactiver
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 function Team({ currentUser }: { currentUser: Member }) {
   const team = useTeam();
   const [adding, setAdding] = useState(false);
@@ -2364,7 +2502,8 @@ function Team({ currentUser }: { currentUser: Member }) {
     }
   }
 
-  const members = [...team].sort((a, b) => Number(!!b.owner) - Number(!!a.owner) || a.name.localeCompare(b.name));
+  // The shared Cuisine / Serveurs accounts have their own section above the people.
+  const members = [...team].filter((m) => !isSharedProfile(m)).sort((a, b) => Number(!!b.owner) - Number(!!a.owner) || a.name.localeCompare(b.name));
 
   return (
     <>
@@ -2460,6 +2599,9 @@ function Team({ currentUser }: { currentUser: Member }) {
         </form>
       )}
 
+      <SharedAccess team={team} onCreated={setCreated} />
+
+      <h2 className="mb-3 font-display font-bold text-lg">Membres</h2>
       <ul className="flex flex-col gap-3">
         {members.map((m) => (
           <li key={m.id} className={`rounded-2xl bg-white border border-ink/10 ${m.active ? "" : "opacity-60"}`}>
