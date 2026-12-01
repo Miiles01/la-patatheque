@@ -8,3 +8,43 @@ ErrorDocument 404 /404.html
 <Files "patatheque-config.php">
   Require all denied
 </Files>
+
+# Addresses of the restaurant's previous website (still in Google and old links):
+# sent for good (301) to the matching page of this site, so Google updates them.
+# English ones keep the visitor in English (?lang=en). Real files and folders are untouched.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+RewriteRule ^en/?$ /?lang=en [R=301,L]
+RewriteRule ^fr/?$ / [R=301,L]
+RewriteRule ^en/home/?$ /?lang=en [R=301,L]
+RewriteRule ^fr/home/?$ / [R=301,L]
+RewriteRule ^home/?$ / [R=301,L]
+
+RewriteRule ^en/menu(/.*)?$ /menu/?lang=en [R=301,L]
+RewriteRule ^fr/menu(/.*)?$ /menu/ [R=301,L]
+RewriteRule ^menu/item(/.*)?$ /menu/ [R=301,L]
+
+RewriteRule ^en/(contact|contact-us|location)/?$ /nous-joindre/?lang=en [R=301,L]
+RewriteRule ^fr/(contact|nous-joindre|joindre)/?$ /nous-joindre/ [R=301,L]
+RewriteRule ^contact/?$ /nous-joindre/ [R=301,L]
+
+RewriteRule ^en/(about|about-us)/?$ /a-propos/?lang=en [R=301,L]
+RewriteRule ^fr/(about|a-propos)/?$ /a-propos/ [R=301,L]
+RewriteRule ^en/(order|online-order|checkout|cart)(/.*)?$ /commander/?lang=en [R=301,L]
+RewriteRule ^fr/(order|commander|commande|checkout|cart)(/.*)?$ /commander/ [R=301,L]
+RewriteRule ^en/(catering)/?$ /traiteur/?lang=en [R=301,L]
+RewriteRule ^fr/(catering|traiteur)/?$ /traiteur/ [R=301,L]
+RewriteRule ^en/(careers|jobs)/?$ /carrieres/?lang=en [R=301,L]
+RewriteRule ^fr/(careers|carrieres|emplois)/?$ /carrieres/ [R=301,L]
+RewriteRule ^en/(privacy|privacy-policy)/?$ /confidentialite/?lang=en [R=301,L]
+RewriteRule ^fr/(privacy|confidentialite|politique-de-confidentialite)/?$ /confidentialite/ [R=301,L]
+
+# Any other page of the old site (reservation, gallery…): the home page, unless it is a real file.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^en/.+$ /?lang=en [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^fr/.+$ / [R=301,L]
+</IfModule>

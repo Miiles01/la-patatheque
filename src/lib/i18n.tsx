@@ -664,6 +664,19 @@ type I18n = {
 const I18nContext = createContext<I18n | null>(null);
 
 function initialLang(): Lang {
+  // Links from the old English site arrive with ?lang=en (see public/.htaccess): open in that
+  // language, then tidy the address bar.
+  try {
+    const url = new URL(window.location.href);
+    const asked = url.searchParams.get("lang");
+    if (asked === "fr" || asked === "en") {
+      url.searchParams.delete("lang");
+      window.history.replaceState(null, "", url.pathname + (url.search || "") + url.hash);
+      return asked;
+    }
+  } catch {
+    // ignore
+  }
   try {
     const saved = localStorage.getItem("patatheque-lang");
     if (saved === "fr" || saved === "en") return saved;
