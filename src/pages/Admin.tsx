@@ -25,6 +25,7 @@ import { live } from "../lib/api";
 import { printTicket, hasAllergy } from "../lib/ticket";
 import { Link } from "../lib/router";
 import { useLiveSync, useSaveError } from "./admin/live";
+import { useAutoPrint, useAutoPrintSwitch } from "./admin/autoPrint";
 import { KitchenBoard, type BoardItem } from "./admin/KitchenBoard";
 import { MarketingView } from "./admin/Marketing";
 import { NewOrderDialog } from "./admin/NewOrder";
@@ -571,6 +572,8 @@ function Panel({ user, onLogout }: { user: Member; onLogout: () => void }) {
   const [tab, setTab] = useState<Tab>(allowed[0]?.id ?? "dashboard");
   // Sound for new orders only while Commandes is open.
   useLiveSync(user, tab === "orders");
+  // This device prints tickets for new orders by itself if switched on (printer icon in Commandes).
+  useAutoPrint();
   // Open by default on desktop, closed on phones where it slides over the content.
   const [sidebar, setSidebar] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
   // Only new orders get a counter: they are the one thing staff must act on right away.
@@ -1437,6 +1440,47 @@ function DayHistory({ orders, onClose }: { orders: Stored<Order>[]; onClose: () 
   );
 }
 
+/**
+ * Automatic printing on this device: black when on, grey when off. Meant for the
+ * computer next to the kitchen printer, so tickets don't print twice.
+ */
+function AutoPrintButton() {
+  const [on, setOn] = useAutoPrintSwitch();
+  const [tip, setTip] = useState(false);
+  useEffect(() => {
+    if (!tip) return;
+    const t = window.setTimeout(() => setTip(false), 5000);
+    return () => window.clearTimeout(t);
+  }, [tip]);
+  return (
+    <div className="relative">
+      <button
+        onClick={() => {
+          setOn(!on);
+          setTip(true);
+        }}
+        aria-pressed={on}
+        aria-label={on ? "Impression automatique activée sur cet appareil" : "Impression automatique désactivée"}
+        title={on ? "Impression automatique : activée sur cet appareil" : "Impression automatique : désactivée"}
+        className={`relative flex h-10 w-9 items-center justify-center transition-colors ${on ? "text-ink" : "text-ink/35 hover:text-ink/70"}`}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={on ? 2.1 : 1.8} className="h-5 w-5" aria-hidden="true">
+          <path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2" strokeLinejoin="round" />
+          <rect x="7" y="14" width="10" height="6" rx="1" strokeLinejoin="round" />
+        </svg>
+        {on && <span className="absolute right-0.5 top-1.5 h-2 w-2 rounded-full bg-green-600 ring-2 ring-white" aria-hidden="true" />}
+      </button>
+      {tip && (
+        <p role="status" className="absolute right-0 top-full z-40 mt-2 w-64 rounded-xl bg-ink px-3.5 py-2.5 text-xs text-paper shadow-xl">
+          {on
+            ? "Impression automatique activée sur cet appareil : chaque nouvelle commande et chaque ajout imprime son ticket."
+            : "Impression automatique désactivée sur cet appareil."}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** The kitchen board's filter button: how cards are grouped, when finished ones leave, which orders show. */
 function KitchenFilterMenu({
   group,
@@ -2016,6 +2060,7 @@ function Orders({ orders, user }: { orders: Stored<Order>[]; user: Member }) {
                 <path d="M12 8v4l3 2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
+            <AutoPrintButton />
             {view === "cuisine" && <KitchenFilterMenu group={group} onGroup={pickGroup} filters={filters} onChange={changeFilters} active={filtered} />}
           </div>
         <EditButton

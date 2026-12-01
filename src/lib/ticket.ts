@@ -32,9 +32,14 @@ function lineHtml(l: OrderLine) {
   </div>`;
 }
 
-export function ticketHtml(o: Stored<Order>) {
+/** A round added to the order later (« Ajout »): printed on its own, with only its dishes. */
+export type TicketRound = { n: number; at: string; lines: OrderLine[] };
+
+export function ticketHtml(o: Stored<Order>, round?: TicketRound) {
   const info = businessInfo.get();
-  const when = new Date(o.createdAt);
+  const ajout = round && round.n > 0 ? round : undefined;
+  const when = new Date(ajout ? ajout.at : o.createdAt);
+  const lines = ajout ? ajout.lines : o.lines;
   const num = o.id.replace(/^#/, "");
   const allergy = hasAllergy(o.notes);
   const paid = o.paid ? "PAYÉ" : "À PAYER AU COMPTOIR";
@@ -44,6 +49,7 @@ export function ticketHtml(o: Stored<Order>) {
   if (o.discount > 0) row(`RABAIS${o.promoCode ? ` (${esc(o.promoCode)})` : ""}`, `−${money(o.discount)}`);
   for (const c of o.charges ?? []) row(`${esc(c.name.toUpperCase())} (${c.percent} %)`, money(c.amount));
   const totals = rows.join("");
+  const ajoutSubtotal = ajout ? ajout.lines.reduce((n, l) => n + l.price * l.qty, 0) : 0;
 
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Ticket #${esc(num)}</title><style>
 @page { size: 80mm auto; margin: 0; }
@@ -71,6 +77,7 @@ hr { border: 0; border-top: 1px dashed #000; margin: 2.5mm 0; }
 <div class="muted">TEL : ${esc(info.phoneDisplay)}</div></div>
 <hr>
 <div class="row"><span class="big">COMMANDE #${esc(num)}</span></div>
+${ajout ? `<div class="alert">AJOUT N° ${ajout.n}<small>Plats ajoutés à la commande</small></div>` : ""}
 <div>${dateFmt.format(when)}, ${timeFmt.format(when)}</div>
 <div class="big">${MODE[o.mode]}${o.mode === "surplace" && o.table ? ` · TABLE ${esc(o.table)}` : ""}</div>
 ${o.mode !== "surplace" ? `<div>Pour : ${esc(o.when || "Dès que possible")}</div>` : o.server ? `<div>Serveur : ${esc(o.server)}</div>` : ""}
@@ -78,26 +85,29 @@ ${o.mode !== "surplace" ? `<div>Pour : ${esc(o.when || "Dès que possible")}</di
 <hr>
 ${o.mode !== "surplace" ? `<div class="big">${esc(o.name)}</div>${o.phone ? `<div>TEL : ${esc(o.phone)}</div>` : ""}${o.email ? `<div>${esc(o.email)}</div>` : ""}${o.address ? `<div>${esc(o.address)}</div>` : ""}<hr>` : ""}
 ${allergy ? `<div class="alert">*** ALLERGIE ***<small>Lire la demande du client</small></div>` : ""}
-${o.lines.map(lineHtml).join("")}
+${lines.map(lineHtml).join("")}
 ${o.notes ? `<hr><div class="muted">DEMANDE DU CLIENT :</div><div class="note">${esc(o.notes)}</div>` : ""}
 ${allergy ? `<div class="alert">*** ALLERGIE ***</div>` : ""}
 <hr>
-${totals}
-<div class="row total"><span>TOTAL</span><span class="amt">${money(o.total)}</span></div>
+${
+  ajout
+    ? `<div class="row total"><span>SOUS-TOTAL AJOUT</span><span class="amt">${money(ajoutSubtotal)}</span></div>`
+    : `${totals}<div class="row total"><span>TOTAL</span><span class="amt">${money(o.total)}</span></div>`
+}
 <hr>
 <div class="c muted">Merci et bon appétit !</div>
 </body></html>`;
 }
 
 /** Opens the print dialog with the ticket. Uses a hidden frame so no pop-up can be blocked. */
-export function printTicket(o: Stored<Order>) {
+export function printTicket(o: Stored<Order>, round?: TicketRound) {
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
   frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
   document.body.appendChild(frame);
   const doc = frame.contentDocument!;
   doc.open();
-  doc.write(ticketHtml(o));
+  doc.write(ticketHtml(o, round));
   doc.close();
   const go = () => {
     frame.contentWindow!.focus();
