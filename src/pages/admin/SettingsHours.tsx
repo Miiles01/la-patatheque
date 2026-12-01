@@ -100,20 +100,6 @@ export function SettingsView({ onOpen }: { onOpen: (tab: AdminTab) => void }) {
               </span>
             </span>
           </button>
-          {/* Pickup is switched right from its card, without opening it. */}
-          {c.id === "orders" && (
-            <label className="absolute right-4 top-4 cursor-pointer" title={shop.pickup ? "Désactiver le pickup en ligne" : "Activer le pickup en ligne"}>
-              <input
-                type="checkbox"
-                checked={shop.pickup}
-                onChange={(e) => saveSettings({ pickup: e.target.checked })}
-                aria-label="Pickup en ligne"
-                className="peer sr-only"
-              />
-              <span className="block h-7 w-12 rounded-full bg-ink/15 transition-colors peer-checked:bg-green-700 peer-focus-visible:ring-4 peer-focus-visible:ring-red-600/20" />
-              <span className="pointer-events-none absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
-            </label>
-          )}
           </div>
         ))}
       </div>
