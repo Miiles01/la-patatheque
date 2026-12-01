@@ -1624,7 +1624,7 @@ function RoundCard({ o, round, rounds, now }: { o: Stored<Order>; round: Round; 
       {round.n === 0 && o.notes && <p className="rounded-lg bg-white/70 px-2.5 py-1.5 text-xs text-ink/75 break-words">{o.notes}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 pt-3">
         <span className="text-xs font-semibold text-ink/55">{o.mode === "surplace" && o.server ? o.server : ""}</span>
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
           {round.status === "nouvelle" && <AcceptButton onAccept={() => updateRound(o, round.n, { status: "preparation" })} />}
           <PrintButton o={o} />
           <PaidCoin o={o} />
@@ -1672,7 +1672,7 @@ function TableRoundsCard({ o, rounds, now }: { o: Stored<Order>; rounds: Round[]
       <AllergyFlag notes={o.notes} />
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 pt-3">
         <span className="text-xs font-semibold text-ink/55">{o.mode === "surplace" && o.server ? o.server : ""}</span>
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
           {rounds.some((r) => r.status === "nouvelle") && (
             <AcceptButton onAccept={() => rounds.forEach((r) => r.status === "nouvelle" && updateRound(o, r.n, { status: "preparation" }))} />
           )}
