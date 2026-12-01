@@ -18,8 +18,7 @@ export type Settings = {
   orderSound: string;
   /**
    * Where the site's « Commander » buttons go (Paramètres → Bouton Commander):
-   * "site" = order here (cart, pickup at the counter; same as `pickup` on),
-   * "menu" = the menu page, just to look,
+   * "menu" = the site's menu (which offers ordering for pickup when `pickup` is on),
    * "external" = another ordering page (RestoMenu, delivery app…).
    */
   orderButton: OrderButton;
@@ -28,7 +27,7 @@ export type Settings = {
   externalUrlEn: string;
 };
 
-export type OrderButton = "site" | "menu" | "external";
+export type OrderButton = "menu" | "external";
 
 const DEFAULTS: Settings = {
   pickup: false,
@@ -43,10 +42,12 @@ const DEFAULTS: Settings = {
 const store = createStore<Partial<Settings>>("patatheque-demo-settings", () => ({}));
 
 // No delivery for now, whatever was saved before. Saves from before the « Bouton Commander »
-// choice: pickup on meant ordering on the site. Ordering on the site and `pickup` stay one thing.
+// choice: pickup on meant the button went to the site's menu. A short-lived "site" choice
+// meant the same (menu + pickup).
 const resolve = (saved: Partial<Settings>): Settings => {
-  const orderButton = saved.orderButton ?? (saved.pickup ? "site" : DEFAULTS.orderButton);
-  return { ...DEFAULTS, ...saved, orderButton, pickup: orderButton === "site", delivery: false };
+  const old = saved.orderButton as string | undefined;
+  const orderButton: OrderButton = old === "site" || old === "menu" ? "menu" : old === "external" ? "external" : saved.pickup ? "menu" : DEFAULTS.orderButton;
+  return { ...DEFAULTS, ...saved, orderButton, pickup: old === "site" ? true : !!saved.pickup, delivery: false };
 };
 
 /** Whether customers can order on the site right now. */

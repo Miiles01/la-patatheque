@@ -9,7 +9,7 @@ import { saveSettings, useSettings, type OrderButton } from "../../lib/settings"
 import { DEFAULT_ORDER_SOUND, ORDER_SOUNDS, playOrderSound } from "../../lib/sounds";
 import { BackButton, Card, EssentialBanner, inputCls, SectionHead, Toggle } from "./ui";
 
-type SettingsSection = "info" | "orders" | "sound" | "charges" | "reservations";
+type SettingsSection = "info" | "orders" | "pickup" | "sound" | "charges" | "reservations";
 
 const SECTION_ICONS: Record<SettingsSection, ReactNode> = {
   info: (
@@ -18,7 +18,15 @@ const SECTION_ICONS: Record<SettingsSection, ReactNode> = {
       <circle cx="12" cy="9.5" r="2.5" />
     </>
   ),
+  // Bouton Commander: a pointer tapping a button.
   orders: (
+    <>
+      <rect x="3" y="5" width="18" height="8" rx="4" />
+      <path d="M12 13v6M9.5 16.5 12 19l2.5-2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  // Pickup: a bag.
+  pickup: (
     <>
       <path d="M5 8h14l-1 12H6z" strokeLinejoin="round" />
       <path d="M9 8V6a3 3 0 0 1 6 0v2" />
@@ -57,6 +65,7 @@ export function SettingsView({ onOpen }: { onOpen: (tab: AdminTab) => void }) {
   const cards: { id: SettingsSection; title: string; status: string; on?: boolean }[] = [
     { id: "info", title: "Coordonnées", status: info.phoneDisplay || "Téléphone, courriel, adresse" },
     { id: "orders", title: "Bouton Commander", status: ORDER_BUTTON_STATUS[shop.orderButton](shop.externalUrl) },
+    { id: "pickup", title: "Pickup en ligne", status: shop.pickup ? "Activé" : "Désactivé", on: shop.pickup },
     { id: "sound", title: "Notifications", status: sound ? `Nouvelle commande : ${sound.label}` : "Aucun son" },
     { id: "charges", title: "Taxes et frais", status: activeCharges ? `${activeCharges} actif${activeCharges > 1 ? "s" : ""}` : "Aucun actif" },
     { id: "reservations", title: "Réservations", status: reservations.enabled ? "Activées" : "Désactivées", on: reservations.enabled },
@@ -70,6 +79,7 @@ export function SettingsView({ onOpen }: { onOpen: (tab: AdminTab) => void }) {
         <h1 className="mb-6 font-display font-extrabold text-3xl">{card.title}</h1>
         {section === "info" && <InfoSection />}
         {section === "orders" && <OrdersSection />}
+        {section === "pickup" && <PickupSection />}
         {section === "sound" && <SoundSection />}
         {section === "charges" && <ChargesCard />}
         {section === "reservations" && <ReservationsSection onOpen={onOpen} />}
@@ -164,21 +174,15 @@ const host = (url: string) => {
 };
 
 const ORDER_BUTTON_STATUS: Record<OrderButton, (url: string) => string> = {
-  site: () => "Commandes sur le site",
-  menu: () => "Ouvre le menu",
+  menu: () => "Vers le menu du site",
   external: (url) => `Vers ${host(url)}`,
 };
 
 const ORDER_BUTTONS: { id: OrderButton; title: string; desc: string }[] = [
   {
-    id: "site",
-    title: "Commander sur le site",
-    desc: "Panier sur le site : les clients commandent et paient au comptoir en venant chercher leur commande (pickup). Les commandes arrivent dans ce panneau.",
-  },
-  {
     id: "menu",
-    title: "Voir le menu",
-    desc: "Le bouton ouvre la page Menu, seulement pour consulter : pas de panier ni de commande en ligne.",
+    title: "Mon menu",
+    desc: "Le bouton ouvre le menu du site. Si le pickup en ligne est activé, le menu propose aussi de commander pour emporter.",
   },
   {
     id: "external",
@@ -188,27 +192,21 @@ const ORDER_BUTTONS: { id: OrderButton; title: string; desc: string }[] = [
 ];
 
 /**
- * Where the site's « Commander » buttons go: ordering on the site, the menu, or an outside
- * ordering or delivery page. Orders taken in the panel stay possible in every case.
+ * Where the site's « Commander » buttons go: the site's menu, or an outside ordering or
+ * delivery page. Pickup on the site is its own card (PickupSection).
  */
 function OrdersSection() {
   const shop = useSettings();
-  const essentials = essentialsStore.use();
   const [url, setUrl] = useState(shop.externalUrl);
   const [urlEn, setUrlEn] = useState(shop.externalUrlEn);
   const [saved, setSaved] = useState(false);
   const valid = (u: string) => /^https?:\/\/\S+\.\S+/i.test(u.trim());
-  const pick = (orderButton: OrderButton) => saveSettings({ orderButton, pickup: orderButton === "site" });
+  const pick = (orderButton: OrderButton) => saveSettings({ orderButton });
 
   return (
     <>
-      <EssentialBanner
-        done={essentials.pickup}
-        text="choisissez où mène le bouton « Commander » du site, puis confirmez."
-        onConfirm={() => markEssential("pickup")}
-      />
       <p className="mb-4 max-w-2xl text-sm text-ink/60">Quand un client touche « Commander » sur le site, il est envoyé :</p>
-      <div role="radiogroup" aria-label="Bouton Commander" className="mb-5 grid max-w-4xl gap-3 md:grid-cols-3">
+      <div role="radiogroup" aria-label="Bouton Commander" className="mb-5 grid max-w-3xl gap-3 md:grid-cols-2">
         {ORDER_BUTTONS.map((o) => {
           const on = shop.orderButton === o.id;
           return (
@@ -232,7 +230,7 @@ function OrdersSection() {
       </div>
 
       {shop.orderButton === "external" && (
-        <Card className="max-w-4xl">
+        <Card className="max-w-3xl">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -270,6 +268,40 @@ function OrdersSection() {
             </div>
           </form>
         </Card>
+      )}
+    </>
+  );
+}
+
+/** Ordering on the site for pickup at the counter: when on, the menu offers it (cart, then pay when picking up). */
+function PickupSection() {
+  const shop = useSettings();
+  const essentials = essentialsStore.use();
+  return (
+    <>
+      <EssentialBanner
+        done={essentials.pickup}
+        text="les clients commandent en ligne et viennent chercher leur commande au comptoir. Vérifiez que c'est bien ce que vous offrez."
+        onConfirm={() => markEssential("pickup")}
+      />
+      <Card className="mb-5 max-w-3xl">
+        <div className="divide-y divide-ink/10 -my-5">
+          <Toggle
+            label="Pickup en ligne (cueillette au comptoir)"
+            desc={
+              shop.pickup
+                ? "Activé : le menu du site demande « Sur place » ou « Pour emporter ». Pour emporter, les clients remplissent un panier et paient au comptoir en venant chercher leur commande. Les commandes arrivent dans ce panneau."
+                : "Désactivé : le menu du site se consulte seulement, sans panier ni commande en ligne. Les commandes prises dans le panneau restent possibles."
+            }
+            on={shop.pickup}
+            onChange={(v) => saveSettings({ pickup: v })}
+          />
+        </div>
+      </Card>
+      {shop.pickup && shop.orderButton === "external" && (
+        <p className="max-w-3xl rounded-xl bg-orange/15 px-4 py-3 text-sm text-ink/75">
+          Le bouton « Commander » mène encore à votre application externe. Pour que les clients commandent sur le site, choisissez « Mon menu » dans Bouton Commander.
+        </p>
       )}
     </>
   );

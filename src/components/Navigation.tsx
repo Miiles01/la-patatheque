@@ -8,7 +8,6 @@ import { gsap, reducedMotion, ScrollTrigger, startScroll, stopScroll } from "../
 import { setNavHidden } from "../lib/navVisibility";
 import { Link, navigate, useRoute, type Route, routeHref } from "../lib/router";
 import { reservationSettings } from "../lib/reservations";
-import { onlineOrdering } from "../lib/settings";
 import { LogoMark } from "./LogoMark";
 import { openReservation } from "./ReservationModal";
 
@@ -30,19 +29,22 @@ export const SOCIALS = [
   { label: "YouTube", href: "https://youtube.com/@lapatatheque", icon: <YouTubeIcon /> },
 ];
 
-/** Order buttons: the order page while « Pickup en ligne » is on, RestoMenu while it is off. */
+/**
+ * Order buttons, as set in Paramètres → Bouton Commander: the outside ordering page, or the
+ * site's menu (whose pop-up offers ordering for pickup when that is switched on).
+ */
 export function commander(from: string) {
   track("commander_click", { from });
   const external = orderRedirectUrl();
   if (external) return void window.location.assign(external);
-  navigate(onlineOrdering() ? "/commander" : "/menu");
+  navigate("/menu");
 }
 
 /** Where an order link points (for its href): RestoMenu in the site's language for now, else the order page or the menu. */
 export function useOrderHref() {
   const { lang } = useI18n();
   useCart(); // re-reads when Paramètres turns pickup on or off
-  return (canOrder: boolean) => orderRedirectUrl(lang) ?? routeHref(canOrder ? "/commander" : "/menu");
+  return (_canOrder: boolean) => orderRedirectUrl(lang) ?? routeHref("/menu");
 }
 
 const NAV_LINE = 36; // px from the top where the bar's content sits
