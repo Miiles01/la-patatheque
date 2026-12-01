@@ -59,20 +59,19 @@ function Hero() {
   );
 }
 
-// Phones get the lighter 720p cut; larger screens the 1080p one.
-const HERO_VIDEO = window.matchMedia("(min-width: 1024px)").matches ? "/video/hero-1080.mp4" : "/video/hero-720.mp4";
+// Phones get the lighter 540p cut (2.3 MB); larger screens the 720p one (4 MB). No sound track.
+const HERO_VIDEO = window.matchMedia("(min-width: 1024px)").matches ? "/video/hero-720.mp4" : "/video/hero-540.mp4";
 
-/** Drone shot of the restaurant on Sherbrooke East: silent, looping, with the same parallax as before. */
-// Hidden for now (not rendered in Home); exported so it stays ready to put back.
+/** Gravy poured over a poutine, in close-up: silent, looping, under the hero text. */
 export function HeroImage() {
   // iPhones in Low Power Mode (and slow connections) don't autoplay; Safari then
   // paints the video black. The cover photo sits underneath and the video only
   // shows once it is really playing.
   const [playing, setPlaying] = useState(false);
   return (
-    <section data-nav="dark" className="h-[60svh] md:h-[85svh] overflow-hidden bg-red-700" aria-label="La Patathèque vue du ciel">
+    <section data-nav="dark" className="h-[60svh] md:h-[85svh] overflow-hidden bg-red-700" aria-label="Poutine de La Patathèque">
       <div data-parallax="-24" className="relative h-[124%] w-full will-change-transform">
-        <img src={asset("/video/hero-poster.webp")} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={asset("/video/hero-poster.jpg")} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <video
           src={asset(HERO_VIDEO)}
           autoPlay={!reducedMotion}
@@ -81,7 +80,7 @@ export function HeroImage() {
           playsInline
           preload="metadata"
           onPlaying={() => setPlaying(true)}
-          aria-label="Vue aérienne de La Patathèque, rue Sherbrooke Est"
+          aria-label="Sauce versée sur une poutine"
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${playing ? "opacity-100" : "opacity-0"}`}
         />
       </div>
@@ -416,7 +415,7 @@ export function Home() {
   return (
     <>
       <Hero />
-      {/* Hero video hidden for now; put <HeroImage /> back here to show it again. */}
+      <HeroImage />
       <BestSellers />
       <Modes />
       <Gallery />
