@@ -8,6 +8,7 @@ import type { AdminTab } from "../../lib/team";
 import { saveSettings, useSettings, type OrderButton } from "../../lib/settings";
 import { DEFAULT_ORDER_SOUND, ORDER_SOUNDS, playOrderSound } from "../../lib/sounds";
 import { BackButton, Card, EssentialBanner, inputCls, SectionHead, Toggle } from "./ui";
+import { LogoMark } from "../../components/LogoMark";
 
 type SettingsSection = "info" | "orders" | "pickup" | "sound" | "charges" | "reservations";
 
@@ -192,6 +193,47 @@ const ORDER_BUTTONS: { id: OrderButton; title: string; desc: string }[] = [
 ];
 
 /**
+ * How the site's top bar looks with the current choice: the button's label (« Commander »,
+ * or « Menu » when it opens the menu with pickup off), the bag when pickup is on, and where
+ * a tap leads.
+ */
+function NavbarPreview() {
+  const shop = useSettings();
+  const info = businessInfo.use();
+  const external = shop.orderButton === "external";
+  const label = external || shop.pickup ? "Commander" : "Menu";
+  const target = external ? `Ouvre ${host(shop.externalUrl)}` : shop.pickup ? "Ouvre le menu : « Sur place » ou « Pour emporter »" : "Ouvre le menu (consultation)";
+  return (
+    <div className="mb-6 max-w-3xl">
+      <p className="mb-2 text-xs font-bold uppercase tracking-wider text-ink/45">Aperçu de la barre du site</p>
+      <div className="overflow-hidden rounded-2xl border border-ink/10 bg-[#150102] p-3 md:p-4" aria-hidden="true">
+        <div className="flex items-center justify-between gap-3">
+          <LogoMark className="h-7 text-paper md:h-8" />
+          <div className="flex items-center gap-1.5 rounded-full bg-paper py-1.5 pl-3 pr-1.5 md:gap-2.5 md:pl-4">
+            <span className="hidden text-xs font-semibold text-ink/70 sm:inline">{info.phoneDisplay}</span>
+            <span className="text-[11px] font-bold tracking-wider text-ink/60">EN</span>
+            {shop.pickup && (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5 text-ink" aria-hidden="true">
+                <path d="M5 8h14l-1 12H6z" strokeLinejoin="round" />
+                <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+              </svg>
+            )}
+            <span className="relative rounded-full bg-red-600 px-4 py-2 text-xs font-bold text-paper ring-4 ring-orange/60">{label}</span>
+            <span className="flex h-8 w-8 flex-col items-center justify-center gap-1" aria-hidden="true">
+              <span className="block h-[1.5px] w-4 bg-ink" />
+              <span className="block h-[1.5px] w-4 bg-ink" />
+            </span>
+          </div>
+        </div>
+      </div>
+      <p className="mt-2 flex items-center justify-end gap-1.5 text-sm font-semibold text-ink/70">
+        <span className="text-orange">↑</span> {target}
+      </p>
+    </div>
+  );
+}
+
+/**
  * Where the site's « Commander » buttons go: the site's menu, or an outside ordering or
  * delivery page. Pickup on the site is its own card (PickupSection).
  */
@@ -205,6 +247,7 @@ function OrdersSection() {
 
   return (
     <>
+      <NavbarPreview />
       <p className="mb-4 max-w-2xl text-sm text-ink/60">Quand un client touche « Commander » sur le site, il est envoyé :</p>
       <div role="radiogroup" aria-label="Bouton Commander" className="mb-5 grid max-w-3xl gap-3 md:grid-cols-2">
         {ORDER_BUTTONS.map((o) => {
