@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { dishName, type MenuCategory } from "../data/menu";
 import { useCart } from "../lib/cart";
 import { useMenu } from "../lib/menuStore";
@@ -8,6 +8,7 @@ import { useChoicePicker, withChoice } from "./ChoicePicker";
 import { MenuIcon as Icon, SPECIALS_ICON } from "./MenuIcons";
 import { BagIcon } from "./Navigation";
 import { scrollToHash } from "../lib/motion";
+import { asset } from "../lib/asset";
 import { openReservation } from "./ReservationModal";
 import { btnPrimary } from "./ui";
 import { businessInfo, telHref } from "../lib/business";
@@ -16,7 +17,7 @@ import { useNavHidden } from "../lib/navVisibility";
 
 const SPECIALS_ID = "super-speciaux";
 
-/** Tabs at the top; each tab groups the menu sections that sit together on the printed menu. */
+/** Order of the sections, as they sit together on the printed menu. */
 const GROUPS: { id: string; icon: string; label: string; cats: string[] }[] = [
   { id: "pizzas", icon: "notre-delicieuse-pizza", label: "carte.pizzas", cats: ["notre-delicieuse-pizza", "promos-pizza"] },
   { id: "sous-marins", icon: "sous-marins", label: "carte.subs", cats: ["sous-marins", "sandwichs"] },
@@ -26,7 +27,7 @@ const GROUPS: { id: string; icon: string; label: string; cats: string[] }[] = [
 ];
 
 /**
- * The menu: one accordion card per section, grouped under a small heading (like a printed carte).
+ * The menu: a photo card per section, two by row; tapping one shows that section's dishes (?cat=<id>).
  * With `orderable`, every price becomes a button that drops that dish and size into the cart (takeout).
  */
 export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
@@ -49,8 +50,6 @@ export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
   const reservations = reservationSettings.use();
   const info = businessInfo.use();
   const { categories, specials } = useMenu();
-  // Every section starts closed: the customer opens the one they want.
-  const [open, setOpen] = useState<Set<string>>(() => new Set());
 
   // A dish with kinds to pick from (soft drinks) asks which one before going in the cart.
   const [askChoice, choicePicker] = useChoicePicker({ title: t("order.pickChoice"), cancel: t("order.cancel") });
@@ -84,124 +83,145 @@ export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
     );
 
   const label = (c: MenuCategory) => (lang === "en" ? categoryEn[c.id]?.name ?? c.name : c.name);
+  const count = (n: number) => `${n} ${n === 1 ? t("carte.dish") : t("carte.dishes")}`;
 
-  // Tabs: sections with the same tab name (set in the admin) share one tab. Without a name, the built-in grouping
-  // applies, and any other section gets a tab of its own. The tab's icon is its first section's icon.
-  const groups = useMemo(() => {
-    const defaultTab = new Map<string, string>();
-    GROUPS.forEach((g) => g.cats.forEach((id) => defaultTab.set(id, t(g.label as never))));
+  // One card per section, in the order of the printed menu, then the combos.
+  const cards = useMemo(() => {
     const rank = (id: string) => {
       const i = GROUPS.findIndex((g) => g.cats.includes(id));
       return i === -1 ? GROUPS.length : i;
     };
     const sorted = categories.map((c, i) => ({ c, i })).sort((x, y) => rank(x.c.id) - rank(y.c.id) || x.i - y.i).map((x) => x.c);
-    const byTitle = new Map<string, { id: string; icon: string; title: string; items: MenuCategory[] }>();
-    for (const c of sorted) {
-      const title = c.tab?.trim() || defaultTab.get(c.id) || label(c);
-      const g = byTitle.get(title) ?? { id: `tab-${byTitle.size}`, icon: c.icon ?? c.id, title, items: [] };
-      g.items.push(c);
-      byTitle.set(title, g);
-    }
-    const list = [...byTitle.values()];
-    if (specials.length) list.push({ id: SPECIALS_ID, icon: SPECIALS_ICON, title: t("order.specials"), items: [] });
+    const list = sorted.map((c) => ({ id: c.id, title: label(c), sub: count(c.items.length), icon: c.icon ?? c.id, category: c as MenuCategory | null }));
+    if (specials.length) list.push({ id: SPECIALS_ID, title: t("order.specials"), sub: count(specials.length), icon: SPECIALS_ICON, category: null });
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categories, specials, lang]);
 
-  const toggle = (id: string) =>
-    setOpen((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  // The open section lives in the address (?cat=…), so the browser's back button returns to the cards.
+  const readCat = () => new URLSearchParams(window.location.search).get("cat");
+  const [cat, setCat] = useState<string | null>(readCat);
+  useEffect(() => {
+    const sync = () => setCat(readCat());
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
+  const current = cards.find((c) => c.id === cat) ?? null;
+  const lastOpened = useRef<string | null>(null);
+
+  const openCat = (id: string) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("cat", id);
+    window.history.pushState({ carte: true }, "", url);
+    lastOpened.current = id;
+    setCat(id);
+  };
+  const back = () => {
+    if (window.history.state?.carte) return window.history.back();
+    const url = new URL(window.location.href);
+    url.searchParams.delete("cat");
+    window.history.replaceState(null, "", url);
+    setCat(null);
+  };
+  // Opening a section starts at its top; going back lands on the card it came from.
+  useLayoutEffect(() => {
+    if (current) scrollToHash("#carte", -90, true);
+    else if (lastOpened.current) scrollToHash(`#card-${lastOpened.current}`, -110, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current?.id]);
+
+  const dishes = (c: MenuCategory) => {
+    const multi = c.sizes.length > 1;
+    return c.items.map((item, i) => (
+      <li key={`${item.name}-${i}`} style={{ "--i": Math.min(i, 12) } as React.CSSProperties} className="py-3.5 border-b border-ink/10 last:border-0">
+        <div className="flex items-baseline justify-between gap-4">
+          <span className="font-bold text-red-600">{item.name}</span>
+          {!multi && item.prices[0] != null && (
+            <Price value={item.prices[0]} item={{ name: dishName(c.id, item.name), category: c.id }} choices={item.choices} />
+          )}
+        </div>
+        {item.desc && <p className="mt-0.5 text-sm text-ink/55">{item.desc}</p>}
+        {item.note && <p className="mt-0.5 text-xs font-semibold text-ink/50">{item.note}</p>}
+        {item.choices?.length ? (
+          <p className="mt-0.5 text-sm text-ink/55">
+            {t("order.choiceOf")} {item.choices.join(", ")}
+          </p>
+        ) : null}
+        {multi && (
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink/60">
+            {c.sizes.map((s, si) =>
+              item.prices[si] == null ? null : (
+                <span key={s} className="inline-flex items-center gap-1.5">
+                  <b className="font-bold text-ink">{s}</b>{" "}
+                  <Price
+                    value={item.prices[si]!}
+                    item={{ name: dishName(c.id, item.name), size: s, category: c.id }}
+                    className="font-normal text-ink"
+                    choices={item.choices}
+                  />
+                </span>
+              ),
+            )}
+          </p>
+        )}
+      </li>
+    ));
+  };
+
+  const specialsList = specials.map((s, i) => (
+    <li key={s.id} style={{ "--i": Math.min(i, 12) } as React.CSSProperties} className="py-3.5 border-b border-ink/10 last:border-0">
+      <div className="flex items-baseline justify-between gap-4">
+        <span className="font-bold text-red-600">
+          <span className="mr-2 font-bold text-red-600">{s.id}</span>
+          {s.name}
+        </span>
+        <Price value={s.price} item={{ name: `${t("specials.number")} ${s.id} — ${s.name}`, category: SPECIALS_ID }} />
+      </div>
+      {s.desc && <p className="mt-0.5 text-sm text-ink/55">{s.desc}</p>}
+      {s.note && <p className="mt-0.5 text-xs font-semibold text-ink/50">{s.note}</p>}
+    </li>
+  ));
 
   return (
-    <div className="mx-auto max-w-2xl">
-      {groups.map((g) => (
-        <section key={g.id} id={`carte-${g.id}`} className="pt-8">
-          <p className="alt text-ink/55 mb-3 px-1">{g.title}</p>
-          <div className="grid gap-3">
-            {g.id === SPECIALS_ID ? (
-              <Card
-                id={SPECIALS_ID}
-                open={open.has(SPECIALS_ID)}
-                onToggle={toggle}
-                title={t("order.specials")}
-                sub={`${specials.length} ${specials.length === 1 ? t("carte.dish") : t("carte.dishes")}`}
-                icon={SPECIALS_ICON}
-              >
-                {specials.map((s) => (
-                  <li key={s.id} style={{ "--i": Math.min(specials.indexOf(s), 12) } as React.CSSProperties} className="py-3.5 border-b border-ink/10 last:border-0">
-                    <div className="flex items-baseline justify-between gap-4">
-                      <span className="font-bold text-red-600">
-                        <span className="mr-2 font-bold text-red-600">{s.id}</span>
-                        {s.name}
-                      </span>
-                      <Price value={s.price} item={{ name: `${t("specials.number")} ${s.id} — ${s.name}`, category: SPECIALS_ID }} />
-                    </div>
-                    {s.desc && <p className="mt-0.5 text-sm text-ink/55">{s.desc}</p>}
-                    {s.note && <p className="mt-0.5 text-xs font-semibold text-ink/50">{s.note}</p>}
-                  </li>
-                ))}
-              </Card>
-            ) : (
-              g.items.map((c) => {
-                const note = lang === "en" ? categoryEn[c.id]?.note ?? c.note : c.note;
-                const multi = c.sizes.length > 1;
-                return (
-                  <Card
-                    key={c.id}
-                    id={c.id}
-                    open={open.has(c.id)}
-                    onToggle={toggle}
-                    title={label(c)}
-                    sub={note ?? `${c.items.length} ${c.items.length === 1 ? t("carte.dish") : t("carte.dishes")}`}
-                    icon={c.icon ?? c.id}
-                  >
-                    {c.items.map((item, i) => (
-                      <li key={`${item.name}-${i}`} style={{ "--i": Math.min(i, 12) } as React.CSSProperties} className="py-3.5 border-b border-ink/10 last:border-0">
-                        <div className="flex items-baseline justify-between gap-4">
-                          <span className="font-bold text-red-600">
-                            {item.name}
-                          </span>
-                          {!multi && item.prices[0] != null && (
-                            <Price value={item.prices[0]} item={{ name: dishName(c.id, item.name), category: c.id }} choices={item.choices} />
-                          )}
-                        </div>
-                        {item.desc && <p className="mt-0.5 text-sm text-ink/55">{item.desc}</p>}
-                        {item.note && <p className="mt-0.5 text-xs font-semibold text-ink/50">{item.note}</p>}
-                        {item.choices?.length ? (
-                          <p className="mt-0.5 text-sm text-ink/55">
-                            {t("order.choiceOf")} {item.choices.join(", ")}
-                          </p>
-                        ) : null}
-                        {multi && (
-                          <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink/60">
-                            {c.sizes.map((s, si) =>
-                              item.prices[si] == null ? null : (
-                                <span key={s} className="inline-flex items-center gap-1.5">
-                                  <b className="font-bold text-ink">{s}</b>{" "}
-                                  <Price
-                                    value={item.prices[si]!}
-                                    item={{ name: dishName(c.id, item.name), size: s, category: c.id }}
-                                    className="font-normal text-ink"
-                                    choices={item.choices}
-                                  />
-                                </span>
-                              ),
-                            )}
-                          </p>
-                        )}
-                      </li>
-                    ))}
-                  </Card>
-                );
-              })
-            )}
-          </div>
+    <div id="carte" className={`mx-auto ${current ? "max-w-2xl" : "max-w-4xl"}`}>
+      {current ? (
+        <section key={current.id} className="pt-2">
+          <button
+            onClick={back}
+            className="inline-flex items-center gap-2 rounded-full bg-ink/5 px-4 py-2 text-sm font-semibold text-ink/70 transition-colors hover:bg-ink/10 hover:text-ink"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m15 6-6 6 6 6" />
+            </svg>
+            {t("carte.back")}
+          </button>
+          <CardPhoto id={current.id} icon={current.icon} className="mt-5 aspect-[4/3] w-full rounded-3xl md:aspect-[16/9]" />
+          <h2 className="mt-6 font-display text-3xl font-extrabold leading-tight md:text-4xl">{current.title}</h2>
+          {(() => {
+            const c = current.category;
+            const note = c ? (lang === "en" ? categoryEn[c.id]?.note ?? c.note : c.note) : null;
+            return <p className="mt-1.5 text-sm text-ink/55 md:text-base">{note ?? current.sub}</p>;
+          })()}
+          <ul className="menu-reveal mt-6 rounded-2xl bg-white px-5">{current.category ? dishes(current.category) : specialsList}</ul>
         </section>
-      ))}
+      ) : (
+        <div className="grid grid-cols-2 gap-3 pt-2 md:gap-5">
+          {cards.map((c) => (
+            <button
+              key={c.id}
+              id={`card-${c.id}`}
+              onClick={() => openCat(c.id)}
+              className="group flex flex-col overflow-hidden rounded-2xl bg-white text-left transition-transform duration-300 active:scale-[0.98] md:rounded-3xl"
+            >
+              <CardPhoto id={c.id} icon={c.icon} className="aspect-[4/5] w-full md:aspect-square" />
+              <span className="block px-3.5 pb-4 pt-3 md:px-5 md:pb-5 md:pt-4">
+                <span className="block font-display text-lg font-extrabold leading-tight md:text-2xl">{c.title}</span>
+                <span className="mt-0.5 block text-xs text-ink/55 md:text-sm">{c.sub}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {choicePicker}
       <p className="mt-12 text-center text-xs text-ink/45">{t("order.prices")}</p>
@@ -266,68 +286,38 @@ export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
   );
 }
 
-function Card({
-  id,
-  open,
-  onToggle,
-  title,
-  sub,
-  icon,
-  children,
-}: {
-  id: string;
-  open: boolean;
-  onToggle: (id: string) => void;
-  title: string;
-  sub: string;
-  icon: string;
-  children: React.ReactNode;
-}) {
+/** Photos of the menu sections (public/menu/<id>.webp). A section without one shows its icon on the same red. */
+const PHOTOS = new Set([
+  "notre-delicieuse-pizza",
+  "promos-pizza",
+  "sous-marins",
+  "poutines-speciales",
+  "sandwichs",
+  "les-repas",
+  "les-salades",
+  "les-casse-croutes",
+  SPECIALS_ID,
+]);
+
+function CardPhoto({ id, icon, className }: { id: string; icon: string; className: string }) {
   const { t } = useI18n();
+  if (PHOTOS.has(id))
+    return (
+      <span className={`block overflow-hidden bg-[#7a0a10] ${className}`}>
+        <img
+          src={asset(`/menu/${id}.webp`)}
+          alt=""
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+        />
+      </span>
+    );
   return (
-    <div id={`card-${id}`} className="overflow-hidden rounded-2xl bg-white">
-      <button
-        onClick={() => onToggle(id)}
-        aria-expanded={open}
-        aria-controls={`panel-${id}`}
-        className="flex w-full items-center gap-4 px-5 py-4 text-left"
-      >
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-red-600/10 text-red-600">
-          <Icon id={icon} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-display text-xl font-extrabold leading-tight">{title}</span>
-          <span className="block truncate text-sm text-ink/55">{sub}</span>
-        </span>
-        <svg viewBox="0 0 24 24" className={`h-5 w-5 shrink-0 text-ink/50 transition-transform duration-300 ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </button>
-      <div
-        id={`panel-${id}`}
-        className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
-      >
-        <div className="overflow-hidden">
-          {/* Opening: the dishes rise into place one after another. */}
-          <ul className={`px-5 ${open ? "menu-reveal" : ""}`}>{children}</ul>
-          <div className="flex justify-center px-5 pb-4 pt-1">
-            <button
-              onClick={() => {
-                // Closing a long list from its bottom would leave the page far below it: go back to the section first.
-                scrollToHash(`#card-${id}`, -90, true);
-                onToggle(id);
-              }}
-              tabIndex={open ? 0 : -1}
-              className="inline-flex items-center gap-2 rounded-full bg-ink/5 px-5 py-2.5 text-sm font-semibold text-ink/70 transition-colors hover:bg-ink/10 hover:text-ink"
-            >
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="m6 15 6-6 6 6" />
-              </svg>
-              {t("carte.fold")}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <span className={`relative grid place-items-center bg-[#7a0a10] text-paper/85 ${className}`}>
+      <Icon id={icon} className="h-16 w-16 md:h-24 md:w-24" />
+      <span className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-dashed border-paper/50 px-3 py-1 text-[11px] font-semibold text-paper/80">
+        {t("carte.photoSoon")}
+      </span>
+    </span>
   );
 }
