@@ -20,8 +20,11 @@ Cosas que no nos dieron o que no coinciden. Actualizar cuando respondan.
 ## Tableta, impresora y avisos
 
 6. **Modelo exacto de la impresora Bluetooth** (llega el lunes vía Mikaël) y ancho del rollo (¿80 mm o 58 mm?).
-7. **Correo de reservaciones:** ¿a qué dirección mandamos el aviso de cada reservación? (¿patatheque@gmail.com?)
+7. **Prueba con la tableta (Samsung Galaxy Tab A11+) cuando llegue la impresora:** instalar RawBT, jumelar la impresora en RawBT,
+   y en el panel → Commandes → icono de impresora: « À l'ouverture » + « RawBT » + el ancho del papel. Confirmar que los acentos
+   salen bien (si no, se ajusta la página de códigos en RawBT).
+8. **Correo de reservaciones:** ¿a qué dirección mandamos el aviso de cada reservación? (¿patatheque@gmail.com?)
 
 ## Fotos
 
-8. Fotos de los platos para el menú: las prepara Manuel (ronda 4).
+9. Fotos de los platos para el menú: las prepara Manuel (ronda 4).
