@@ -89,7 +89,7 @@ export function Footer() {
         </div>
 
         <div className="py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-paper/60">
-          <span>© {year} La Patathèque · Rivière-des-Prairies – Pointe-aux-Trembles</span>
+          <span>© {year} La Patathèque · Pointe-aux-Trembles</span>
           <div className="flex items-center gap-5">
             <SweepLink href={routeHref("/confidentialite")} onClick={() => navigate("/confidentialite")}>
               {t("footer.privacy")}

@@ -161,7 +161,7 @@ export const testimonials: Testimonial[] = [
 export const restaurant = {
   name: "La Patathèque",
   yearsOpen: 45,
-  address: "13640 Rue Sherbrooke Est, Rivière-des-Prairies – Pointe-aux-Trembles, QC H1A 4B2",
+  address: "13640 Rue Sherbrooke Est, Pointe-aux-Trembles, QC H1A 4B2",
   phone: "+1 514-642-2557",
   phoneDisplay: "(514) 642-2557",
   /** Pending from the restaurant; the contact page hides the row while empty. */

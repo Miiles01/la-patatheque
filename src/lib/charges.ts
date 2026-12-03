@@ -2,20 +2,24 @@ import { useMemo } from "react";
 import { createStore } from "./store";
 
 // Taxes and extra fees added to an order's bill, set up in the admin (Paramètres → Taxes et frais).
-// Everything starts switched off: until the restaurant turns one on, an order's total is just what was ordered
-// (minus any discount code). Each active charge is a percentage of the amount after the discount; the server works
+// Québec's TPS (5 %) and TVQ (9,975 %) are on by default; the restaurant can change them or add fees. Each active charge is a percentage of the amount after the discount; the server works
 // them out again when the order comes in.
 
 export type Charge = {
   id: string;
-  /** What the bill says, e.g. "IVA", "TPS", "Frais de service". */
+  /** What the bill says, e.g. "TPS", "TVQ", "Frais de service". */
   name: string;
   kind: "tax" | "fee";
   percent: number;
   enabled: boolean;
 };
 
-export const DEFAULT_CHARGES: Charge[] = [{ id: "iva", name: "IVA", kind: "tax", percent: 0, enabled: false }];
+// Québec sales taxes. (The first one keeps the id "iva" it had in earlier saves, so a
+// restaurant's saved list still lines up with it; only its name and rate changed.)
+export const DEFAULT_CHARGES: Charge[] = [
+  { id: "iva", name: "TPS", kind: "tax", percent: 5, enabled: true },
+  { id: "tvq", name: "TVQ", kind: "tax", percent: 9.975, enabled: true },
+];
 
 export const chargesStore = createStore<Charge[]>("patatheque-demo-charges", () => DEFAULT_CHARGES);
 

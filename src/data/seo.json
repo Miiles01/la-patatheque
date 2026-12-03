@@ -3,11 +3,11 @@
   "routes": {
     "/": {
       "fr": {
-        "title": "La Patathèque | Pizza et poutine à Rivière-des-Prairies",
+        "title": "La Patathèque | Pizza et poutine à Pointe-aux-Trembles",
         "description": "La meilleure pizza de l'Est depuis 45 ans : pizza, poutine, sous-marins et super spéciaux sur Sherbrooke Est. Commandez pour emporter ou réservez."
       },
       "en": {
-        "title": "La Patathèque | Pizza and poutine in Rivière-des-Prairies",
+        "title": "La Patathèque | Pizza and poutine in Pointe-aux-Trembles",
         "description": "The best pizza in the East End for 45 years. Pizza, poutine, subs and super specials on Sherbrooke East. Order online for pickup or book a table."
       }
     },
@@ -34,11 +34,11 @@
     "/sur-place": {
       "fr": {
         "title": "Manger sur place et réserver une table | La Patathèque",
-        "description": "Salle à manger sur Sherbrooke Est, à Rivière-des-Prairies. Réservez une table en ligne pour votre pizza, votre poutine ou un souper en groupe."
+        "description": "Salle à manger sur Sherbrooke Est, à Pointe-aux-Trembles. Réservez une table en ligne pour votre pizza, votre poutine ou un souper en groupe."
       },
       "en": {
         "title": "Dine in and book a table | La Patathèque",
-        "description": "Dining room on Sherbrooke St. East in Rivière-des-Prairies. Book a table online for your pizza, your poutine or a group dinner with friends."
+        "description": "Dining room on Sherbrooke St. East in Pointe-aux-Trembles. Book a table online for your pizza, your poutine or a group dinner with friends."
       }
     },
     "/traiteur": {
@@ -54,20 +54,20 @@
     "/a-propos": {
       "fr": {
         "title": "À propos | 45 ans de pizza dans l'Est | La Patathèque",
-        "description": "Un comptoir de quartier qui n'a jamais changé de recette. L'histoire de La Patathèque, pizzeria de Rivière-des-Prairies depuis 45 ans."
+        "description": "Un comptoir de quartier qui n'a jamais changé de recette. L'histoire de La Patathèque, pizzeria de Pointe-aux-Trembles depuis 45 ans."
       },
       "en": {
         "title": "About | 45 years of pizza in the East End | La Patathèque",
-        "description": "A neighbourhood counter that never changed its recipe. The story of La Patathèque, a family pizzeria in Rivière-des-Prairies for 45 years."
+        "description": "A neighbourhood counter that never changed its recipe. The story of La Patathèque, a family pizzeria in Pointe-aux-Trembles for 45 years."
       }
     },
     "/carrieres": {
       "fr": {
-        "title": "Carrières | Emplois à Rivière-des-Prairies | La Patathèque",
+        "title": "Carrières | Emplois à Pointe-aux-Trembles | La Patathèque",
         "description": "Postes ouverts en cuisine, au comptoir et en salle à La Patathèque. Postulez en ligne ou envoyez une candidature spontanée."
       },
       "en": {
-        "title": "Careers | Jobs in Rivière-des-Prairies | La Patathèque",
+        "title": "Careers | Jobs in Pointe-aux-Trembles | La Patathèque",
         "description": "Open positions in the kitchen, at the counter and in the dining room at La Patathèque. Apply online or send a general application."
       }
     },

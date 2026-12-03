@@ -554,7 +554,11 @@ function promo_check_public(mixed $in): array
 function charges_enabled(): array
 {
     $list = config_get('charges');
-    if (!is_array($list)) return [];
+    // Nothing saved yet: Québec's TPS and TVQ, the same default as the site (src/lib/charges.ts).
+    if (!is_array($list)) $list = [
+        ['id' => 'iva', 'name' => 'TPS', 'kind' => 'tax', 'percent' => 5, 'enabled' => true],
+        ['id' => 'tvq', 'name' => 'TVQ', 'kind' => 'tax', 'percent' => 9.975, 'enabled' => true],
+    ];
     return array_values(array_filter($list, fn($c) => is_array($c) && !empty($c['enabled']) && (float)($c['percent'] ?? 0) > 0 && trim((string)($c['name'] ?? '')) !== ''));
 }
 

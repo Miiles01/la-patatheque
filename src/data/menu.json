@@ -43,21 +43,21 @@
           "prices": [
             12.7,
             17.95,
-            24.75,
             25.45,
-            32.75,
-            37.25
+            25.45,
+            34.5,
+            39.25
           ]
         },
         {
           "name": "Toute garnie",
           "prices": [
             13.7,
-            17.95,
-            25.45,
-            25.45,
-            34.5,
-            39.25
+            18.95,
+            26.45,
+            30.5,
+            35.0,
+            42.0
           ]
         },
         {
@@ -75,11 +75,11 @@
           "name": "Bacon",
           "prices": [
             13.7,
-            18.95,
-            26.45,
-            30.5,
-            35.0,
-            42.0
+            17.95,
+            25.45,
+            28.2,
+            33.5,
+            39.25
           ]
         },
         {
@@ -97,7 +97,7 @@
           "name": "Steak",
           "prices": [
             13.7,
-            17.95,
+            18.95,
             25.45,
             28.2,
             33.5,
@@ -108,7 +108,7 @@
           "name": "Toute garnie avec sauce viande",
           "prices": [
             13.75,
-            18.95,
+            19.5,
             27.45,
             33.75,
             35.75,
@@ -232,16 +232,29 @@
           "prices": [
             18.95
           ]
+        },
+        {
+          "name": "2 pizzas larges toutes garnies + grosse frite gratuite",
+          "prices": [
+            44.95
+          ]
+        },
+        {
+          "name": "2 petites pizzas toutes garnies",
+          "prices": [
+            33.95
+          ]
         }
       ],
       "sizes": [
         "Prix"
-      ]
+      ],
+      "note": "Achetez une pizza large et payez le prix d'une moyenne."
     },
     {
       "id": "sous-marins",
       "name": "Sous-marins",
-      "note": "Tous les sous-marins sont préparés avec du fromage fondu, oignons frits, laitue, tomates et un délicieux mélange d'épices de Patathèque (sauf le Pizza Sub, pas de laitue et tomates)",
+      "note": "Tous les sous-marins sont préparés avec du fromage fondu, oignons frits, laitue, tomates et un délicieux mélange d'épices de Patathèque (sauf le Pizza Sub, pas de laitue et tomates). Achetez un sous-marin 14\" et obtenez un 7\" gratuit.",
       "items": [
         {
           "name": "Steak et pepperoni",
@@ -484,7 +497,7 @@
           "name": "Toute garnie",
           "prices": [
             13.95,
-            15.95
+            15.5
           ]
         },
         {
@@ -818,7 +831,7 @@
           "desc": "Capicollo, fromage et tomates",
           "prices": [
             null,
-            6.25
+            6.95
           ],
           "verify": true
         },
@@ -826,7 +839,7 @@
           "name": "Burger au poulet",
           "prices": [
             null,
-            6.95
+            6.25
           ],
           "verify": true
         },
@@ -889,13 +902,15 @@
         "id": "1",
         "name": "Sous-marin 7\" + frites + 1 Pepsi 355 ml",
         "price": 16.5,
-        "featured": false
+        "featured": false,
+        "note": "#4 et #10 : +1,00 $"
       },
       {
         "id": "2",
         "name": "Sous-marin 7\" + petite poutine rég. + 1 Pepsi 355 ml",
         "price": 19.95,
-        "featured": true
+        "featured": true,
+        "note": "#4 et #10 : +1,00 $"
       },
       {
         "id": "3",
@@ -949,19 +964,22 @@
         "id": "11",
         "name": "2 sous-marins 10\" + 2 frites + 2 Pepsi 355 ml",
         "price": 33.95,
-        "featured": false
+        "featured": false,
+        "note": "#4 et #10 : +1,00 $"
       },
       {
         "id": "12",
         "name": "Sous-marin 10\" + frites + 1 Pepsi 355 ml",
         "price": 19.95,
-        "featured": false
+        "featured": false,
+        "note": "#4 et #10 : +1,00 $"
       },
       {
         "id": "13",
         "name": "Sous-marin 10\" + petite poutine rég. + 1 Pepsi 355 ml",
         "price": 24.95,
-        "featured": false
+        "featured": false,
+        "note": "#4 et #10 : +1,00 $"
       },
       {
         "id": "14",
@@ -1005,7 +1023,7 @@
         "id": "20",
         "name": "Assiette de pâtes au choix + pain à l'ail + 1 Pepsi 355 ml",
         "price": 14.95,
-        "note": "Gratinée +2,95 $",
+        "note": "Gratiné : +2,95 $",
         "featured": false
       },
       {
@@ -1028,27 +1046,10 @@
       }
     ]
   },
-  "promos": [
-    {
-      "name": "2 pizzas larges toute garnie + grosse frites gratuites",
-      "price": 44.95
-    },
-    {
-      "name": "Achetez deux petites pizzas toute garnie",
-      "price": 33.95
-    },
-    {
-      "name": "Achetez un sous-marin 14\" et obtenez un 7\" gratuit",
-      "price": null
-    },
-    {
-      "name": "Achetez une pizza large et payez le prix d'une moyenne",
-      "price": null
-    }
-  ],
+  "promos": [],
   "info": {
     "Restaurante": "La Patathèque",
-    "Eslogan": "«La meilleure pizza de l'est» · depuis 40 ans à votre service",
+    "Eslogan": "«La meilleure pizza de l'est» · depuis 45 ans à votre service",
     "Pedidos en línea": "patatheque.ca",
     "Teléfono (entrega gratis)": "514-642-2557",
     "Pedido mínimo": "10 $ (avant taxes)",

@@ -80,7 +80,7 @@ const fr = {
   "story.title": "Un comptoir de quartier",
   "story.titleAlt": "qui n'a jamais",
   "story.titleEnd": "changé de recette.",
-  "story.p1": "Même adresse sur Sherbrooke Est, même sauce, même four toujours chaud. Depuis {n} ans, La Patathèque nourrit les familles de Rivière-des-Prairies – Pointe-aux-Trembles, repas après repas.",
+  "story.p1": "Même adresse sur Sherbrooke Est, même sauce, même four toujours chaud. Depuis {n} ans, La Patathèque nourrit les familles de Pointe-aux-Trembles, repas après repas.",
   "story.p2": "Pas de chichi : des habitués qu'on connaît par leur prénom, des portions qui remplissent et une pizza toute garnie qui goûte encore comme avant.",
   "story.more": "Notre histoire",
   "story.years": "années de service",
@@ -402,7 +402,7 @@ const en: Record<Key, string> = {
   "story.title": "A neighbourhood counter",
   "story.titleAlt": "that never changed",
   "story.titleEnd": "its recipe.",
-  "story.p1": "Same address on Sherbrooke East, same sauce, same always-hot oven. For {n} years, La Patathèque has been feeding families in Rivière-des-Prairies – Pointe-aux-Trembles, one meal at a time.",
+  "story.p1": "Same address on Sherbrooke East, same sauce, same always-hot oven. For {n} years, La Patathèque has been feeding families in Pointe-aux-Trembles, one meal at a time.",
   "story.p2": "No fuss: regulars we know by name, portions that fill you up and an all-dressed pizza that still tastes like it used to.",
   "story.more": "Our story",
   "story.years": "years of service",
@@ -640,10 +640,10 @@ export type Lang = "fr" | "en";
 /** English labels for menu categories and their notes, keyed by category id. */
 export const categoryEn: Record<string, { name: string; note?: string }> = {
   "notre-delicieuse-pizza": { name: "Our pizza", note: "Homemade sauce with fresh basil and olive oil" },
-  "promos-pizza": { name: "Pizza deals" },
+  "promos-pizza": { name: "Pizza deals", note: "Buy a large pizza and pay the price of a medium." },
   "sous-marins": {
     name: "Subs",
-    note: "All subs come with melted cheese, fried onions, lettuce, tomatoes and our spice blend (except the Pizza Sub: no lettuce or tomatoes)",
+    note: "All subs come with melted cheese, fried onions, lettuce, tomatoes and our spice blend (except the Pizza Sub: no lettuce or tomatoes). Buy a 14\" sub and get a 7\" free.",
   },
   "poutines-speciales": { name: "Special poutines" },
   "specialites-italiennes": { name: "Italian specialties", note: "Garlic bread $2.50 · 10\" au gratin $4.50" },

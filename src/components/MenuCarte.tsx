@@ -122,6 +122,7 @@ export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
                       <Price value={s.price} item={{ name: `${t("specials.number")} ${s.id} — ${s.name}`, category: SPECIALS_ID }} />
                     </div>
                     {s.desc && <p className="mt-0.5 text-sm text-ink/55">{s.desc}</p>}
+                    {s.note && <p className="mt-0.5 text-xs font-semibold text-ink/50">{s.note}</p>}
                   </li>
                 ))}
               </Card>
@@ -148,6 +149,7 @@ export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
                           {!multi && item.prices[0] != null && <Price value={item.prices[0]} item={{ name: dishName(c.id, item.name), category: c.id }} />}
                         </div>
                         {item.desc && <p className="mt-0.5 text-sm text-ink/55">{item.desc}</p>}
+                        {item.note && <p className="mt-0.5 text-xs font-semibold text-ink/50">{item.note}</p>}
                         {multi && (
                           <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink/60">
                             {c.sizes.map((s, si) =>

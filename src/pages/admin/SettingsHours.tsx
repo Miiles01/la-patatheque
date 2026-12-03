@@ -10,7 +10,7 @@ import { DEFAULT_ORDER_SOUND, ORDER_SOUNDS, playOrderSound } from "../../lib/sou
 import { BackButton, Card, EssentialBanner, inputCls, SectionHead, Toggle } from "./ui";
 import { LogoMark } from "../../components/LogoMark";
 
-type SettingsSection = "info" | "orders" | "pickup" | "sound" | "charges" | "reservations";
+type SettingsSection = "info" | "orders" | "pickup" | "delivery" | "sound" | "charges" | "reservations";
 
 const SECTION_ICONS: Record<SettingsSection, ReactNode> = {
   info: (
@@ -24,6 +24,14 @@ const SECTION_ICONS: Record<SettingsSection, ReactNode> = {
     <>
       <rect x="3" y="5" width="18" height="8" rx="4" />
       <path d="M12 13v6M9.5 16.5 12 19l2.5-2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  // Delivery: a scooter.
+  delivery: (
+    <>
+      <circle cx="6.5" cy="17" r="2.5" />
+      <circle cx="17.5" cy="17" r="2.5" />
+      <path d="M9 17h6l1.5-6H20M4 13h6l2-4h3M15 6h2" strokeLinecap="round" strokeLinejoin="round" />
     </>
   ),
   // Pickup: a bag.
@@ -67,6 +75,7 @@ export function SettingsView({ onOpen }: { onOpen: (tab: AdminTab) => void }) {
     { id: "info", title: "Coordonnées", status: info.phoneDisplay || "Téléphone, courriel, adresse" },
     { id: "orders", title: "Bouton Commander", status: ORDER_BUTTON_STATUS[shop.orderButton](shop.externalUrl) },
     { id: "pickup", title: "Pickup en ligne", status: shop.pickup ? "Activé" : "Désactivé", on: shop.pickup },
+    { id: "delivery", title: "Livraison", status: "Bientôt" },
     { id: "sound", title: "Notifications", status: sound ? `Nouvelle commande : ${sound.label}` : "Aucun son" },
     { id: "charges", title: "Taxes et frais", status: activeCharges ? `${activeCharges} actif${activeCharges > 1 ? "s" : ""}` : "Aucun actif" },
     { id: "reservations", title: "Réservations", status: reservations.enabled ? "Activées" : "Désactivées", on: reservations.enabled },
@@ -81,6 +90,7 @@ export function SettingsView({ onOpen }: { onOpen: (tab: AdminTab) => void }) {
         {section === "info" && <InfoSection />}
         {section === "orders" && <OrdersSection />}
         {section === "pickup" && <PickupSection />}
+        {section === "delivery" && <DeliverySection />}
         {section === "sound" && <SoundSection />}
         {section === "charges" && <ChargesCard />}
         {section === "reservations" && <ReservationsSection onOpen={onOpen} />}
@@ -316,6 +326,37 @@ function OrdersSection() {
   );
 }
 
+/**
+ * Delivery isn't offered on the site yet: this card says what it will do. When it comes, an order
+ * goes through like pickup but asks for the address (shown on a map) and is paid by card, free from
+ * 10 $ before taxes, each part set here.
+ */
+function DeliverySection() {
+  const items = [
+    ["Livraison gratuite", "Aucuns frais de livraison, comme sur votre dépliant."],
+    ["Commande minimale", "10 $ avant taxes."],
+    ["Adresse et carte", "Le client entre son adresse de livraison ; vous la voyez sur une carte dans la commande."],
+    ["Paiement", "Par carte, à la livraison."],
+  ];
+  return (
+    <Card className="max-w-3xl">
+      <span className="inline-block rounded-full bg-orange/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-ink">Bientôt</span>
+      <p className="mt-3 text-sm text-ink/65">
+        La livraison n'est pas encore offerte sur le site. Quand elle le sera, vous pourrez l'activer ici et choisir comment elle fonctionne :
+      </p>
+      <ul className="mt-4 flex flex-col divide-y divide-ink/10">
+        {items.map(([title, desc]) => (
+          <li key={title} className="flex flex-col gap-0.5 py-3 sm:flex-row sm:gap-6">
+            <span className="w-48 shrink-0 font-semibold">{title}</span>
+            <span className="text-sm text-ink/60">{desc}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-xs text-ink/45">En attendant, aucuns frais de livraison ne s'affichent, ni en pickup ni ailleurs.</p>
+    </Card>
+  );
+}
+
 /** Ordering on the site for pickup at the counter: when on, the menu offers it (cart, then pay when picking up). */
 function PickupSection() {
   const shop = useSettings();
@@ -536,8 +577,8 @@ function ChargesCard() {
     <Card className="mb-5">
       <h2 className="font-display font-bold text-lg mb-1">Taxes et frais</h2>
       <p className="text-sm text-ink/55 max-w-2xl">
-        Désactivés par défaut : la facture ne montre alors que le total des plats. Activez l'IVA ou ajoutez vos propres taxes et frais (un nom et
-        un pourcentage). Ceux qui sont actifs s'ajoutent au total après le rabais et s'affichent sur le panier du client, sur la commande et sur la
+        La TPS (5 %) et la TVQ (9,975 %) du Québec sont prêtes. Vous pouvez les modifier ou ajouter vos propres taxes et frais (un nom et un
+        pourcentage). Ceux qui sont actifs s'ajoutent au total après le rabais et s'affichent sur le panier du client, sur la commande et sur la
         facture du personnel.
       </p>
 
