@@ -11,6 +11,7 @@ import { isSharedProfile, listTeam, onTeamChange, type Member } from "../../lib/
 import { markOrderTakenHere } from "./live";
 import { inputCls, SegmentedTabs } from "./ui";
 import { LogoMark } from "../../components/LogoMark";
+import { useChoicePicker, withChoice } from "../../components/ChoicePicker";
 
 // Staff take an order in the panel, in three short steps: the table (or the
 // pickup customer), who serves it, then the dishes, which build up on a ticket.
@@ -72,6 +73,7 @@ export function NewOrderDialog({
     (order?.lines ?? []).map((l) => ({ ...l, category: l.category ?? "", key: `${l.category ?? ""}|${l.name}|${l.size ?? ""}` })),
   );
   const [category, setCategory] = useState(categories[0]?.id ?? SPECIALS);
+  const [askChoice, choicePicker] = useChoicePicker({ title: "Votre choix", cancel: "Annuler" });
   const [search, setSearch] = useState("");
   // Category tabs fade out on the side that has more of them.
   const chips = useRef<HTMLDivElement>(null);
@@ -113,8 +115,8 @@ export function NewOrderDialog({
   const q = search.trim().toLowerCase();
   const sections = useMemo(() => {
     const all = [
-      ...categories.map((c) => ({ id: c.id, name: c.name, sizes: c.sizes, items: c.items.map((i) => ({ name: i.name, prices: i.prices })) })),
-      { id: SPECIALS, name: "Super spéciaux", sizes: [""], items: specials.map((s) => ({ name: s.name, prices: [s.price] })) },
+      ...categories.map((c) => ({ id: c.id, name: c.name, sizes: c.sizes, items: c.items.filter((i) => i.prices.some((p) => p !== null)).map((i) => ({ name: i.name, prices: i.prices, choices: i.choices })) })),
+      { id: SPECIALS, name: "Super spéciaux", sizes: [""], items: specials.map((s) => ({ name: s.name, prices: [s.price], choices: undefined as string[] | undefined })) },
     ];
     if (!q) return all.filter((s) => s.id === category);
     return all.map((s) => ({ ...s, items: s.items.filter((i) => i.name.toLowerCase().includes(q)) })).filter((s) => s.items.length);
@@ -318,6 +320,7 @@ export function NewOrderDialog({
 
   return (
     <div className="fixed inset-0 z-[95] flex items-stretch md:items-center justify-center bg-ink/50 md:p-6" data-lenis-prevent>
+      {choicePicker}
       <div role="dialog" aria-modal="true" aria-labelledby="new-order-title" className="flex h-full w-full flex-col bg-white text-ink md:h-[92vh] md:max-w-6xl md:rounded-3xl md:overflow-hidden">
         <header className="flex justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-ink/10 px-4 py-3.5 md:px-6">
           <div className="flex min-w-0 items-center gap-2">
@@ -618,8 +621,12 @@ export function NewOrderDialog({
                             const options = item.prices
                               .map((price, i) => ({ price, size: s.sizes.length > 1 ? s.sizes[i] : undefined }))
                               .filter((o): o is { price: number; size: string | undefined } => o.price !== null);
-                            const pick = (o: { price: number; size?: string }) =>
-                              add({ name: s.id === SPECIALS ? item.name : dishName(s.id, item.name), size: o.size, price: o.price, category: s.id });
+                            const pick = (o: { price: number; size?: string }) => {
+                              const name = s.id === SPECIALS ? item.name : dishName(s.id, item.name);
+                              // Soft drinks and such: which one, first.
+                              if (item.choices?.length) askChoice({ title: name, choices: item.choices, onPick: (c) => add({ name: withChoice(name, c), size: o.size, price: o.price, category: s.id }) });
+                              else add({ name, size: o.size, price: o.price, category: s.id });
+                            };
                             const key = `${s.id}|${item.name}`;
                             const isOpen = expanded === key;
                             // One price: a tap adds it. Several sizes: a tap shows them.

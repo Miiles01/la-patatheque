@@ -2240,12 +2240,13 @@ function Subscribers({ rows }: { rows: Data["subscribers"] }) {
     <>
       <SectionHead
         title="Contacts"
-        desc="Les courriels laissés dans le pop-up. Exportez la liste vers votre outil d'infolettre ; seuls les contacts avec consentement peuvent recevoir des offres."
+        desc="Les courriels et téléphones laissés dans le pop-up. Exportez la liste vers votre outil d'infolettre ou de textos ; seuls les contacts avec consentement peuvent recevoir des offres."
         onExport={
           rows.length
             ? () =>
                 downloadCsv("contacts.csv", [
-                  ["Courriel", (r: Data["subscribers"][number]) => r.email],
+                  ["Courriel", (r: Data["subscribers"][number]) => r.email ?? ""],
+                  ["Téléphone", (r: Data["subscribers"][number]) => r.phone ?? ""],
                   ["Campagne", (r: Data["subscribers"][number]) => campaignLabel(r)],
                   ["Consentement", (r: Data["subscribers"][number]) => (r.consent ? "oui" : "non")],
                   ["Langue", (r: Data["subscribers"][number]) => r.lang],
@@ -2258,12 +2259,19 @@ function Subscribers({ rows }: { rows: Data["subscribers"] }) {
         <Empty text="Aucune inscription. Le pop-up apparaît après quelques secondes sur le site, une fois par visite." />
       ) : (
         <Table
-          head={["Courriel", "Campagne", "Consentement", "Langue", "Date"]}
+          head={["Courriel", "Téléphone", "Campagne", "Consentement", "Langue", "Date"]}
           rows={rows.map((r) => [
             <>
-              {r.email}
+              {r.email ?? <span className="text-ink/35">—</span>}
               <SampleTag show={r.sample} />
             </>,
+            r.phone ? (
+              <a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`} className="whitespace-nowrap text-red-600">
+                {r.phone}
+              </a>
+            ) : (
+              <span className="text-ink/35">—</span>
+            ),
             campaignLabel(r),
             r.consent ? "✓ Oui" : "Non",
             r.lang.toUpperCase(),
@@ -2841,7 +2849,7 @@ function loadSamples() {
     "patatheque-demo-orders",
     sampleOrders.map(([d, h, o], i) => ({ ...o, id: `EX${i + 1}`, createdAt: ago(d, h), sample: true })),
   );
-  record("subscribers", { email: "exemple.un@courriel.test", consent: true, code: PROMO_CODE, lang: "fr" }, true);
+  record("subscribers", { email: "exemple.un@courriel.test", phone: "514 555-0123", consent: true, code: PROMO_CODE, lang: "fr" }, true);
   record("subscribers", { email: "example.two@email.test", consent: true, code: PROMO_CODE, lang: "en" }, true);
   record(
     "applications",

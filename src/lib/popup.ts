@@ -23,14 +23,19 @@ export type PopupConfig = {
   campaign: string;
   /** Promo code (from Codes promo) given after sign-up; empty = none. */
   code: string;
+  /** What the form asks for: an email (newsletter), a phone number (texts) or both. */
+  fields: PopupFields;
   fr: PopupTexts;
   en: PopupTexts;
 };
+
+export type PopupFields = "email" | "phone" | "both";
 
 export const DEFAULT_POPUP: PopupConfig = {
   enabled: true,
   campaign: "concours-pizza-2026",
   code: "",
+  fields: "both",
   fr: {
     kicker: "Concours",
     title: "Gagnez une pizza large gratuite !",

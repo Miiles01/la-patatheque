@@ -4,6 +4,7 @@ import { dishName, type MenuCategory, type MenuItem, type Special } from "../dat
 import { useMenu } from "../lib/menuStore";
 import { useCart } from "../lib/cart";
 import { categoryEn, useFormatPrice, useI18n } from "../lib/i18n";
+import { useChoicePicker, withChoice } from "./ChoicePicker";
 
 const SPECIALS_ID = "super-speciaux";
 
@@ -24,15 +25,24 @@ export function OrderMenu() {
     return () => window.clearTimeout(id);
   }, [toast]);
 
-  const add = (item: { name: string; size?: string; price: number; category?: string }) => {
+  const [askChoice, choicePicker] = useChoicePicker({ title: t("order.pickChoice"), cancel: t("order.cancel") });
+  const put = (item: { name: string; size?: string; price: number; category?: string }) => {
     cart.add(item);
     setToast(`${item.name}${item.size ? ` · ${item.size}` : ""}`);
+  };
+  // A dish with kinds to pick from (soft drinks) asks which one first.
+  const add = (item: { name: string; size?: string; price: number; category?: string }) => {
+    const cat = menuCategories.find((c) => c.id === item.category);
+    const dish = cat?.items.find((i) => dishName(cat.id, i.name) === item.name);
+    if (dish?.choices?.length) askChoice({ title: item.name, choices: dish.choices, onPick: (c) => put({ ...item, name: withChoice(item.name, c) }) });
+    else put(item);
   };
 
   const category = menuCategories.find((c) => c.id === categoryId);
 
   return (
     <div>
+      {choicePicker}
       <div
         role="tablist"
         aria-label="Catégories du menu"

@@ -887,6 +887,27 @@
           "name": "Liqueur en canette",
           "prices": [
             2.5
+          ],
+          "choices": [
+            "Pepsi",
+            "Pepsi diète",
+            "7up",
+            "7up diète",
+            "Root beer",
+            "Ginger ale",
+            "Thé glacé",
+            "Orange Crush",
+            "Eau"
+          ]
+        },
+        {
+          "name": "Liqueur 2 litres",
+          "prices": [
+            null
+          ],
+          "choices": [
+            "Pepsi",
+            "7up"
           ]
         }
       ],

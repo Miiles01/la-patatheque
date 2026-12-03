@@ -1,3 +1,4 @@
+import { businessInfo } from "../../lib/business";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
   addBooking,
@@ -697,6 +698,30 @@ export function BookingRules() {
               <input type="number" min={1} max={120} value={s.daysAhead} onChange={(e) => set({ daysAhead: Number(e.target.value) })} className={num} /> jours à l'avance
             </span>
           </div>
+        </div>
+      </Card>
+      <Card>
+        <h2 className="font-display font-bold text-lg mb-1">Avis par courriel</h2>
+        <div className="divide-y divide-ink/10">
+          <Toggle
+            label="Recevoir un courriel à chaque réservation"
+            desc="Envoyé dès qu'un client réserve sur le site : date, heure, personnes, table, nom, téléphone et demandes."
+            on={s.notify ?? true}
+            onChange={(v) => set({ notify: v })}
+          />
+          {(s.notify ?? true) && (
+            <label className="flex flex-col gap-1.5 py-4 text-sm font-medium">
+              Adresse qui reçoit les avis
+              <input
+                type="email"
+                defaultValue={s.notifyEmail ?? ""}
+                onBlur={(e) => set({ notifyEmail: e.target.value.trim() })}
+                placeholder={businessInfo.get().email || "courriel@exemple.com"}
+                className="rounded-xl border-2 border-ink/15 bg-white px-3 py-2"
+              />
+              <span className="text-xs font-normal text-ink/45">Vide : le courriel du restaurant (Paramètres → Coordonnées).</span>
+            </label>
+          )}
         </div>
       </Card>
       <Card>

@@ -13,6 +13,8 @@ export type MenuItem = {
   hidden?: boolean;
   /** Dish photo uploaded from the admin (a data URL in the demo). */
   photo?: string;
+  /** Kinds to pick from when ordering it (soft drink flavours…); the choice joins the dish's name. */
+  choices?: string[];
 };
 
 export type MenuCategory = {

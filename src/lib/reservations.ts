@@ -43,6 +43,10 @@ export type ReservationSettings = {
   askHighChair: boolean;
   askAccessible: boolean;
   askOccasion: boolean;
+  /** An email to the restaurant for each booking made on the site (on unless switched off). */
+  notify?: boolean;
+  /** Where it goes; empty = the restaurant's email (Paramètres → Coordonnées). */
+  notifyEmail?: string;
 };
 
 export type BookingStatus = "confirmee" | "arrivee" | "terminee" | "annulee" | "absent";

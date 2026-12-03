@@ -178,7 +178,7 @@ function record_create(string $c, mixed $data): array
 
     $data = match ($c) {
         'orders' => clean_order($data),
-        'subscribers' => clean_fields($data, ['email' => 200, 'code' => 40, 'lang' => 5, 'campaign' => 60], ['email']) + ['consent' => (bool)($data['consent'] ?? false)],
+        'subscribers' => clean_subscriber($data),
         'catering' => clean_fields($data, ['name' => 120, 'email' => 200, 'phone' => 40, 'eventType' => 120, 'date' => 40, 'guests' => 20, 'message' => 3000], ['name', 'email', 'phone']),
         'applications' => clean_application($data),
         'events' => clean_event($data),
@@ -302,6 +302,16 @@ function record_delete(string $c, string $id): array
     db_run('DELETE FROM records WHERE collection = ? AND id = ?', [$c, $id]);
     @unlink(data_dir() . '/cv/' . basename($id));
     return ['ok' => true];
+}
+
+/** A pop-up contact: an email, a phone number (for texts) or both, at least one. */
+function clean_subscriber(array $data): array
+{
+    $out = clean_fields($data, ['email' => 200, 'phone' => 40, 'code' => 40, 'lang' => 5, 'campaign' => 60]);
+    if (isset($out['email']) && !filter_var($out['email'], FILTER_VALIDATE_EMAIL)) throw new HttpError('Courriel invalide.', 422);
+    if (isset($out['phone']) && strlen(preg_replace('/\D/', '', $out['phone'])) < 10) throw new HttpError('Numéro de téléphone invalide.', 422);
+    if (!isset($out['email']) && !isset($out['phone'])) throw new HttpError('Courriel ou téléphone requis.', 422);
+    return $out + ['consent' => (bool)($data['consent'] ?? false)];
 }
 
 /** Keeps listed string fields, trimmed and cut to length; the required ones must be there. */
@@ -716,7 +726,50 @@ function booking_create(mixed $in): array
     } finally {
         db_one("SELECT RELEASE_LOCK('patatheque-bookings') AS l");
     }
+    // A customer booked on the site: the restaurant gets an email (staff bookings don't send one).
+    if (!$staff) booking_notify($settings, $id, $date, $time, $party, $table, $data);
     return booking_out(db_one('SELECT * FROM bookings WHERE id = ?', [$id]));
+}
+
+/** Email to the restaurant about a new booking (Réservations → Réglages → Avis par courriel). Never blocks the booking. */
+function booking_notify(array $settings, string $id, string $date, string $time, int $party, array $table, array $data): void
+{
+    if (($settings['notify'] ?? true) === false) return;
+    $to = trim((string)($settings['notifyEmail'] ?? '')) ?: trim((string)((config_get('info') ?? [])['email'] ?? ''));
+    if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return;
+    $days = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+    $months = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    $d = DateTimeImmutable::createFromFormat('!Y-m-d', $date) ?: new DateTimeImmutable($date);
+    $when = $days[(int)$d->format('w')] . ' ' . $d->format('j') . ' ' . $months[(int)$d->format('n') - 1] . ' à ' . str_replace(':', ' h ', $time);
+    $lines = [
+        "Nouvelle réservation sur patatheque.ca",
+        "",
+        "Quand : $when",
+        "Personnes : $party",
+        "Table : " . ($table['code'] ?? $table['id']),
+        "Nom : " . ($data['name'] ?? ''),
+        "Téléphone : " . ($data['phone'] ?? ''),
+    ];
+    if (!empty($data['email'])) $lines[] = 'Courriel : ' . $data['email'];
+    if (!empty($data['highChairs'])) $lines[] = 'Chaises hautes : ' . $data['highChairs'];
+    if (!empty($data['accessible'])) $lines[] = 'Accès fauteuil roulant : oui';
+    if (!empty($data['occasion'])) $lines[] = 'Occasion : ' . $data['occasion'];
+    if (!empty($data['notes'])) $lines[] = 'Note : ' . $data['notes'];
+    $lines[] = '';
+    $lines[] = "Réservation #$id · Voir l'agenda : https://patatheque.ca/admin/";
+    $subject = '=?UTF-8?B?' . base64_encode("Nouvelle réservation · $party pers. · $when") . '?=';
+    $headers = implode("\r\n", [
+        'From: La Patatheque <no-reply@patatheque.ca>',
+        !empty($data['email']) && filter_var($data['email'], FILTER_VALIDATE_EMAIL) ? 'Reply-To: ' . $data['email'] : 'Reply-To: no-reply@patatheque.ca',
+        'MIME-Version: 1.0',
+        'Content-Type: text/plain; charset=UTF-8',
+        'Content-Transfer-Encoding: 8bit',
+    ]);
+    try {
+        @mail($to, $subject, implode("\n", $lines), $headers);
+    } catch (Throwable $e) {
+        // The booking stands even if the email can't go out.
+    }
 }
 
 function booking_update(string $id, mixed $patch): array

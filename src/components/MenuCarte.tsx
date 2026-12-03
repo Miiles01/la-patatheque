@@ -4,6 +4,7 @@ import { dishName, type MenuCategory } from "../data/menu";
 import { useCart } from "../lib/cart";
 import { useMenu } from "../lib/menuStore";
 import { categoryEn, useFormatPrice, useI18n } from "../lib/i18n";
+import { useChoicePicker, withChoice } from "./ChoicePicker";
 import { MenuIcon as Icon, SPECIALS_ICON } from "./MenuIcons";
 import { BagIcon } from "./Navigation";
 import { scrollToHash } from "../lib/motion";
@@ -51,11 +52,28 @@ export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
   // Every section starts closed: the customer opens the one they want.
   const [open, setOpen] = useState<Set<string>>(() => new Set());
 
+  // A dish with kinds to pick from (soft drinks) asks which one before going in the cart.
+  const [askChoice, choicePicker] = useChoicePicker({ title: t("order.pickChoice"), cancel: t("order.cancel") });
+
   /** A price: plain text when dining in, an add-to-cart button for takeout. */
-  const Price = ({ value, item, className = "" }: { value: number; item: { name: string; size?: string; category?: string }; className?: string }) =>
+  const Price = ({
+    value,
+    item,
+    className = "",
+    choices,
+  }: {
+    value: number;
+    item: { name: string; size?: string; category?: string };
+    className?: string;
+    choices?: string[];
+  }) =>
     orderable ? (
       <button
-        onClick={() => add({ ...item, price: value })}
+        onClick={() =>
+          choices?.length
+            ? askChoice({ title: item.name, choices, onPick: (c) => add({ ...item, name: withChoice(item.name, c), price: value }) })
+            : add({ ...item, price: value })
+        }
         aria-label={`${t("order.add")} ${item.name}${item.size ? ` ${item.size}` : ""}`}
         className={`rounded-full border border-ink/15 px-3 py-1 tabular-nums transition-colors hover:border-red-600 hover:bg-red-600 hover:text-paper active:scale-95 ${className || "font-semibold"}`}
       >
@@ -147,17 +165,29 @@ export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
                           <span className="font-bold text-red-600">
                             {item.name}
                           </span>
-                          {!multi && item.prices[0] != null && <Price value={item.prices[0]} item={{ name: dishName(c.id, item.name), category: c.id }} />}
+                          {!multi && item.prices[0] != null && (
+                            <Price value={item.prices[0]} item={{ name: dishName(c.id, item.name), category: c.id }} choices={item.choices} />
+                          )}
                         </div>
                         {item.desc && <p className="mt-0.5 text-sm text-ink/55">{item.desc}</p>}
                         {item.note && <p className="mt-0.5 text-xs font-semibold text-ink/50">{item.note}</p>}
+                        {item.choices?.length ? (
+                          <p className="mt-0.5 text-sm text-ink/55">
+                            {t("order.choiceOf")} {item.choices.join(", ")}
+                          </p>
+                        ) : null}
                         {multi && (
                           <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink/60">
                             {c.sizes.map((s, si) =>
                               item.prices[si] == null ? null : (
                                 <span key={s} className="inline-flex items-center gap-1.5">
                                   <b className="font-bold text-ink">{s}</b>{" "}
-                                  <Price value={item.prices[si]!} item={{ name: dishName(c.id, item.name), size: s, category: c.id }} className="font-normal text-ink" />
+                                  <Price
+                                    value={item.prices[si]!}
+                                    item={{ name: dishName(c.id, item.name), size: s, category: c.id }}
+                                    className="font-normal text-ink"
+                                    choices={item.choices}
+                                  />
                                 </span>
                               ),
                             )}
@@ -173,6 +203,7 @@ export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
         </section>
       ))}
 
+      {choicePicker}
       <p className="mt-12 text-center text-xs text-ink/45">{t("order.prices")}</p>
 
       <div className="mt-6 flex flex-wrap justify-center gap-3">

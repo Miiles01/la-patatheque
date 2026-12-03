@@ -71,7 +71,8 @@ export type Order = {
   paid?: boolean;
 };
 
-export type Subscriber = { email: string; consent: boolean; code: string; lang: string; /** Title of the pop-up it came from. */ campaign?: string };
+/** A contact from the pop-up: an email, a phone number (for texts) or both. */
+export type Subscriber = { email?: string; phone?: string; consent: boolean; code: string; lang: string; /** Title of the pop-up it came from. */ campaign?: string };
 
 export type Application = {
   /** Opening applied to; missing for a spontaneous application. */

@@ -113,6 +113,35 @@ function PopupEditor({ saved }: { saved: PopupConfig }) {
             {f.hint && <span className="text-xs font-normal text-ink/45">{f.hint}</span>}
           </label>
         ))}
+        <div className="flex flex-col gap-1.5 rounded-xl bg-ink/[0.03] p-3 text-sm font-medium">
+          Demander
+          <div role="radiogroup" aria-label="Champs du formulaire" className="flex flex-wrap gap-1.5">
+            {(
+              [
+                ["email", "Courriel"],
+                ["phone", "Téléphone"],
+                ["both", "Les deux"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={draft.fields === id}
+                onClick={() => {
+                  setPublished(false);
+                  setDraft((d) => ({ ...d, fields: id }));
+                }}
+                className={`rounded-full px-3.5 py-2 text-xs font-bold transition-colors ${draft.fields === id ? "bg-ink text-paper" : "bg-white text-ink/60 ring-1 ring-ink/10 hover:text-ink"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <span className="text-xs font-normal text-ink/50">
+            Le téléphone sert à envoyer des textos (SMS) plus tard ; le consentement du client le mentionne.
+          </span>
+        </div>
         <label className="flex flex-col gap-1.5 rounded-xl bg-ink/[0.03] p-3 text-sm font-medium">
           Code promo offert après l'inscription
           <select
@@ -186,7 +215,7 @@ function PopupEditor({ saved }: { saved: PopupConfig }) {
           </div>
         ) : (
           <ScaledPreview>
-            <PopupCard texts={draft[lang]} done={stage === "done"} onClose={() => {}} preview />
+            <PopupCard texts={draft[lang]} fields={draft.fields} done={stage === "done"} onClose={() => {}} preview />
           </ScaledPreview>
         )}
         <p className="text-xs text-ink/45">

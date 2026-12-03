@@ -5,7 +5,7 @@ import { asset } from "../lib/asset";
 import { useCart, useOnlineOrdering } from "../lib/cart";
 import { submit as submitRecord } from "../lib/demoStore";
 import { useI18n } from "../lib/i18n";
-import { usePopup, type PopupTexts } from "../lib/popup";
+import { usePopup, type PopupFields, type PopupTexts } from "../lib/popup";
 import { queuePromo } from "../lib/promos";
 import { navigate, useRoute } from "../lib/router";
 import { commander } from "./Navigation";
@@ -63,7 +63,8 @@ export function PromoPopup() {
     const f = new FormData(e.currentTarget);
     send.run(async () => {
       await submitRecord("subscribers", {
-        email: String(f.get("email")),
+        email: f.get("email") ? String(f.get("email")).trim() : undefined,
+        phone: f.get("phone") ? String(f.get("phone")).trim() : undefined,
         consent: f.get("consent") === "on",
         code: config.code,
         // The French title, so the contacts list shows which pop-up each email came from.
@@ -123,6 +124,7 @@ export function PromoPopup() {
           >
             <PopupCard
               texts={texts}
+              fields={config.fields}
               done={done}
               busy={send.busy}
               error={send.error}
@@ -198,6 +200,7 @@ export function CodeCard({ code, texts, onClose, preview = false }: { code: stri
 /** The pop-up card: photo, copy and form. Shared by the site and the panel's preview. */
 export function PopupCard({
   texts,
+  fields = "both",
   done,
   busy = false,
   error = "",
@@ -206,6 +209,8 @@ export function PopupCard({
   preview = false,
 }: {
   texts: PopupTexts;
+  /** Email, phone or both (Marketing → Pop-up). */
+  fields?: PopupFields;
   done: boolean;
   busy?: boolean;
   error?: string;
@@ -268,18 +273,35 @@ export function PopupCard({
       ) : (
           <form onSubmit={(e) => (preview ? e.preventDefault() : onSubmit?.(e))} className="mt-5 flex flex-col gap-3.5">
             {texts.text && <p className="hidden md:block text-paper/85">{texts.text}</p>}
-            <input
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              placeholder={t("form.email")}
-              aria-label={t("form.email")}
-              className="w-full rounded-full bg-paper px-5 py-3.5 text-ink placeholder:text-ink/40 focus:outline-none focus:ring-4 focus:ring-orange-soft/60"
-            />
+            {fields !== "phone" && (
+              <input
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                placeholder={t("form.email")}
+                aria-label={t("form.email")}
+                className="w-full rounded-full bg-paper px-5 py-3.5 text-ink placeholder:text-ink/40 focus:outline-none focus:ring-4 focus:ring-orange-soft/60"
+              />
+            )}
+            {fields !== "email" && (
+              <input
+                name="phone"
+                type="tel"
+                required
+                inputMode="tel"
+                autoComplete="tel"
+                pattern="[0-9 ()+.\-]{10,}"
+                title={t("form.phoneHint")}
+                placeholder={t("form.phone")}
+                aria-label={t("form.phone")}
+                className="w-full rounded-full bg-paper px-5 py-3.5 text-ink placeholder:text-ink/40 focus:outline-none focus:ring-4 focus:ring-orange-soft/60"
+              />
+            )}
             <label className="flex items-start gap-3 text-xs leading-snug text-paper/80 cursor-pointer">
               <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4 shrink-0 accent-orange" />
-              <span>{t("form.consent")}</span>
+              {/* Consent names each way the restaurant will write (needed to send texts). */}
+              <span>{t(fields === "phone" ? "form.consentSms" : fields === "both" ? "form.consentBoth" : "form.consent")}</span>
             </label>
             {error && (
               <p role="alert" className="text-sm text-orange-soft">
