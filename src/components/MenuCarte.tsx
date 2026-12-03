@@ -321,6 +321,7 @@ const PHOTOS = new Set([
   "les-casse-croutes",
   "ailes-de-poulet",
   "les-breuvages",
+  "specialites-italiennes",
   SPECIALS_ID,
 ]);
 
