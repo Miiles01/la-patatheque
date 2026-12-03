@@ -10,7 +10,7 @@ import { BagIcon } from "./Navigation";
 import { scrollToHash } from "../lib/motion";
 import { asset } from "../lib/asset";
 import { openReservation } from "./ReservationModal";
-import { btnPrimary } from "./ui";
+import { Alt, btnPrimary, headingLg } from "./ui";
 import { businessInfo, telHref } from "../lib/business";
 import { reservationSettings } from "../lib/reservations";
 import { useNavHidden } from "../lib/navVisibility";
@@ -223,22 +223,27 @@ export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
           </div>
         </section>
       ) : (
-        <div className="grid grid-cols-2 gap-3 pt-2 md:gap-5">
-          {cards.map((c) => (
-            <button
-              key={c.id}
-              id={`card-${c.id}`}
-              onClick={() => openCat(c.id)}
-              className="group flex flex-col text-left transition-transform duration-300 active:scale-[0.98]"
-            >
-              <CardPhoto id={c.id} icon={c.icon} className="aspect-[1792/2400] w-full rounded-2xl md:rounded-3xl" />
-              <span className="block px-1 pb-2 pt-3 md:pt-4">
-                <span className="block font-display text-lg font-extrabold leading-tight md:text-2xl">{c.title}</span>
-                <span className="mt-1 line-clamp-2 text-xs text-ink/55 md:text-sm">{c.preview}</span>
-              </span>
-            </button>
-          ))}
-        </div>
+        <>
+          <h2 className={`${headingLg} mb-8 text-center text-balance md:mb-12`}>
+            {t("carte.question")} <Alt>{t("carte.questionAlt")}</Alt>
+          </h2>
+          <div className="grid grid-cols-2 gap-3 md:gap-5">
+            {cards.map((c) => (
+              <button
+                key={c.id}
+                id={`card-${c.id}`}
+                onClick={() => openCat(c.id)}
+                className="group flex flex-col text-left transition-transform duration-300 active:scale-[0.98]"
+              >
+                <CardPhoto id={c.id} icon={c.icon} className="aspect-[1792/2400] w-full rounded-2xl md:rounded-3xl" />
+                <span className="block px-1 pb-2 pt-3 md:pt-4">
+                  <span className="block font-display text-lg font-extrabold leading-tight md:text-2xl">{c.title}</span>
+                  <span className="mt-1 line-clamp-2 text-xs text-ink/55 md:text-sm">{c.preview}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </>
       )}
 
       {choicePicker}
