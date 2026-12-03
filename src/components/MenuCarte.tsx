@@ -10,7 +10,7 @@ import { BagIcon } from "./Navigation";
 import { scrollToHash } from "../lib/motion";
 import { asset } from "../lib/asset";
 import { openReservation } from "./ReservationModal";
-import { Alt, btnPrimary, headingLg } from "./ui";
+import { Alt, btnPrimary } from "./ui";
 import { businessInfo, telHref } from "../lib/business";
 import { reservationSettings } from "../lib/reservations";
 import { useNavHidden } from "../lib/navVisibility";
@@ -224,8 +224,11 @@ export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
         </section>
       ) : (
         <>
-          <h2 className={`${headingLg} mb-8 text-center text-balance md:mb-12`}>
-            {t("carte.question")} <Alt>{t("carte.questionAlt")}</Alt>
+          {/* Smaller than the page title; always on two lines. */}
+          <h2 className="mb-8 text-center font-display text-[clamp(1.9rem,3.4vw,3rem)] font-extrabold leading-[1.05] tracking-[-0.02em] text-ink md:mb-12">
+            {t("carte.question")}
+            <br />
+            <Alt>{t("carte.questionAlt")}</Alt>
           </h2>
           <div className="grid grid-cols-2 gap-3 md:gap-5">
             {cards.map((c) => (
