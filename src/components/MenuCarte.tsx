@@ -183,7 +183,7 @@ export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
   ));
 
   return (
-    <div id="carte" className={`mx-auto ${current ? "max-w-2xl" : "max-w-4xl"}`}>
+    <div id="carte" className={`mx-auto ${current ? "max-w-5xl" : "max-w-4xl"}`}>
       {current ? (
         <section key={current.id} className="pt-2">
           <button
@@ -195,14 +195,19 @@ export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
             </svg>
             {t("carte.back")}
           </button>
-          <CardPhoto id={current.id} icon={current.icon} className="mt-5 aspect-[4/3] w-full rounded-3xl md:aspect-[16/9]" />
-          <h2 className="mt-6 font-display text-3xl font-extrabold leading-tight md:text-4xl">{current.title}</h2>
-          {(() => {
-            const c = current.category;
-            const note = c ? (lang === "en" ? categoryEn[c.id]?.note ?? c.note : c.note) : null;
-            return <p className="mt-1.5 text-sm text-ink/55 md:text-base">{note ?? current.sub}</p>;
-          })()}
-          <ul className="menu-reveal mt-6 rounded-2xl bg-white px-5">{current.category ? dishes(current.category) : specialsList}</ul>
+          {/* Photos keep their own shape (1792 × 2400): full width on a phone, beside the dishes on a wide screen. */}
+          <div className="mt-5 md:grid md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:items-start md:gap-10">
+            <CardPhoto id={current.id} icon={current.icon} className="aspect-[1792/2400] w-full rounded-3xl md:sticky md:top-28" />
+            <div>
+              <h2 className="mt-6 font-display text-3xl font-extrabold leading-tight md:mt-0 md:text-4xl">{current.title}</h2>
+              {(() => {
+                const c = current.category;
+                const note = c ? (lang === "en" ? categoryEn[c.id]?.note ?? c.note : c.note) : null;
+                return <p className="mt-1.5 text-sm text-ink/55 md:text-base">{note ?? current.sub}</p>;
+              })()}
+              <ul className="menu-reveal mt-6 rounded-2xl bg-white px-5">{current.category ? dishes(current.category) : specialsList}</ul>
+            </div>
+          </div>
         </section>
       ) : (
         <div className="grid grid-cols-2 gap-3 pt-2 md:gap-5">
@@ -213,7 +218,7 @@ export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
               onClick={() => openCat(c.id)}
               className="group flex flex-col overflow-hidden rounded-2xl bg-white text-left transition-transform duration-300 active:scale-[0.98] md:rounded-3xl"
             >
-              <CardPhoto id={c.id} icon={c.icon} className="aspect-[4/5] w-full md:aspect-square" />
+              <CardPhoto id={c.id} icon={c.icon} className="aspect-[1792/2400] w-full" />
               <span className="block px-3.5 pb-4 pt-3 md:px-5 md:pb-5 md:pt-4">
                 <span className="block font-display text-lg font-extrabold leading-tight md:text-2xl">{c.title}</span>
                 <span className="mt-0.5 block text-xs text-ink/55 md:text-sm">{c.sub}</span>
