@@ -314,6 +314,8 @@ const PHOTOS = new Set([
   "les-repas",
   "les-salades",
   "les-casse-croutes",
+  "ailes-de-poulet",
+  "les-breuvages",
   SPECIALS_ID,
 ]);
 
