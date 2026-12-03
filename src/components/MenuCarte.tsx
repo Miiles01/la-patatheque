@@ -92,8 +92,21 @@ export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
       return i === -1 ? GROUPS.length : i;
     };
     const sorted = categories.map((c, i) => ({ c, i })).sort((x, y) => rank(x.c.id) - rank(y.c.id) || x.i - y.i).map((x) => x.c);
-    const list = sorted.map((c) => ({ id: c.id, title: label(c), sub: count(c.items.length), icon: c.icon ?? c.id, category: c as MenuCategory | null }));
-    if (specials.length) list.push({ id: SPECIALS_ID, title: t("order.specials"), sub: count(specials.length), icon: SPECIALS_ICON, category: null });
+    // Under each card, a taste of what's inside: the first few dishes, then « … » when there are more.
+    const preview = (names: string[]) => {
+      const unique = [...new Set(names)];
+      return unique.slice(0, 3).join(", ") + (unique.length > 3 ? "…" : "");
+    };
+    const list = sorted.map((c) => ({
+      id: c.id,
+      title: label(c),
+      sub: count(c.items.length),
+      preview: preview(c.items.map((i) => i.name)),
+      icon: c.icon ?? c.id,
+      category: c as MenuCategory | null,
+    }));
+    if (specials.length)
+      list.push({ id: SPECIALS_ID, title: t("order.specials"), sub: count(specials.length), preview: preview(specials.map((s) => s.name)), icon: SPECIALS_ICON, category: null });
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categories, specials, lang]);
@@ -216,12 +229,12 @@ export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
               key={c.id}
               id={`card-${c.id}`}
               onClick={() => openCat(c.id)}
-              className="group flex flex-col overflow-hidden rounded-2xl bg-white text-left transition-transform duration-300 active:scale-[0.98] md:rounded-3xl"
+              className="group flex flex-col text-left transition-transform duration-300 active:scale-[0.98]"
             >
-              <CardPhoto id={c.id} icon={c.icon} className="aspect-[1792/2400] w-full" />
-              <span className="block px-3.5 pb-4 pt-3 md:px-5 md:pb-5 md:pt-4">
+              <CardPhoto id={c.id} icon={c.icon} className="aspect-[1792/2400] w-full rounded-2xl md:rounded-3xl" />
+              <span className="block px-1 pb-2 pt-3 md:pt-4">
                 <span className="block font-display text-lg font-extrabold leading-tight md:text-2xl">{c.title}</span>
-                <span className="mt-0.5 block text-xs text-ink/55 md:text-sm">{c.sub}</span>
+                <span className="mt-1 line-clamp-2 text-xs text-ink/55 md:text-sm">{c.preview}</span>
               </span>
             </button>
           ))}
