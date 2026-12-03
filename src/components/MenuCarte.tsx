@@ -48,7 +48,8 @@ export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
   const reservations = reservationSettings.use();
   const info = businessInfo.use();
   const { categories, specials } = useMenu();
-  const [open, setOpen] = useState<Set<string>>(() => new Set([GROUPS[0]!.cats[0]!]));
+  // Every section starts closed: the customer opens the one they want.
+  const [open, setOpen] = useState<Set<string>>(() => new Set());
 
   /** A price: plain text when dining in, an add-to-cart button for takeout. */
   const Price = ({ value, item, className = "" }: { value: number; item: { name: string; size?: string; category?: string }; className?: string }) =>
