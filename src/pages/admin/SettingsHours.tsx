@@ -430,6 +430,14 @@ function SoundSection() {
         </div>
       </label>
       <p className="mt-3 text-sm text-ink/55">Joué dans Commandes (vue Salle ou Cuisine) quand une commande arrive. Le même son pour toutes les tablettes.</p>
+      <div className="mt-2 border-t border-ink/10">
+        <Toggle
+          label="Répéter jusqu'à ce que la commande soit acceptée"
+          desc="Le son revient toutes les 15 secondes tant qu'une nouvelle commande attend (on l'accepte en la touchant dans Cuisine, ou avec « Accepter »)."
+          on={shop.repeatSound}
+          onChange={(v) => saveSettings({ repeatSound: v })}
+        />
+      </div>
     </Card>
   );
 }

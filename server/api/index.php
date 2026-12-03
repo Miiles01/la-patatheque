@@ -218,7 +218,9 @@ function record_update(string $c, string $id, mixed $patch): array
     require_tab('orders');
     // One round added to the order later (a table ordering more) moves through the kitchen on its own.
     if (isset($patch['round'])) return round_update($id, (int)$patch['round'], $patch);
-    $allowed = array_intersect_key($patch, ['status' => 1, 'paid' => 1, 'closed' => 1, 'rank' => 1]);
+    $allowed = array_intersect_key($patch, ['status' => 1, 'paid' => 1, 'closed' => 1, 'rank' => 1, 'printedAt' => 1]);
+    // Its ticket was printed (once; « Réimprimer » doesn't count): the server's time.
+    if (isset($allowed['printedAt'])) $allowed['printedAt'] = $allowed['printedAt'] ? gmdate('Y-m-d\\TH:i:s\\Z') : null;
     if (isset($allowed['rank'])) $allowed['rank'] = (float)$allowed['rank'];
     if (isset($allowed['closed'])) $allowed['closed'] = (bool)$allowed['closed'];
     if (isset($allowed['status']) && !in_array($allowed['status'], ['nouvelle', 'preparation', 'prete', 'terminee'], true)) throw new HttpError('Statut invalide.', 422);
@@ -237,7 +239,7 @@ function record_update(string $c, string $id, mixed $patch): array
     if (isset($patch['lines'])) {
         $edited = array_intersect_key($patch, array_flip(['lines', 'notes', 'table', 'name', 'phone', 'when', 'mode', 'server']));
         $clean = clean_order(array_merge($old, $edited));
-        foreach (['status', 'paid', 'closed', 'rank', 'email', 'additions', 'doneAt', 'paidAt'] as $k) {
+        foreach (['status', 'paid', 'closed', 'rank', 'email', 'additions', 'doneAt', 'paidAt', 'printedAt'] as $k) {
             if (array_key_exists($k, $data)) $clean[$k] = $data[$k];
         }
         // Dishes added since the kitchen got the order: kept as a new round with its own
@@ -271,6 +273,7 @@ function round_update(string $id, int $n, array $patch): array
         $data['additions'][$n - 1]['doneAt'] = in_array($patch['status'], ['prete', 'terminee'], true) ? gmdate('Y-m-d\TH:i:s\Z') : null;
     }
     if (isset($patch['rank'])) $data['additions'][$n - 1]['rank'] = (float)$patch['rank'];
+    if (array_key_exists('printedAt', $patch)) $data['additions'][$n - 1]['printedAt'] = $patch['printedAt'] ? gmdate('Y-m-d\\TH:i:s\\Z') : null;
     db_run("UPDATE records SET data = ? WHERE collection = 'orders' AND id = ?", [json_encode($data, JSON_UNESCAPED_UNICODE), $id]);
     return ['ok' => true];
 }

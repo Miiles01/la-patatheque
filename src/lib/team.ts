@@ -75,8 +75,9 @@ export function memberTabs(m: Member): AdminTab[] {
  * switching one on.
  */
 export const SHARED_PROFILES: { key: "cuisine" | "serveurs"; name: string; email: string; employeeNumber: string; role: Role; tabs: AdminTab[]; who: string }[] = [
-  { key: "cuisine", name: "Cuisine", email: "cuisine@patatheque.ca", employeeNumber: "200", role: "cuisine", tabs: ["orders", "reservations", "menu", "hours"], who: "Toute la cuisine" },
-  { key: "serveurs", name: "Serveurs", email: "serveurs@patatheque.ca", employeeNumber: "300", role: "serveur", tabs: ["orders", "reservations", "menu", "hours"], who: "Tous les serveurs" },
+  // Only what they need during service: no menu prices, settings or reports.
+  { key: "cuisine", name: "Cuisine", email: "cuisine@patatheque.ca", employeeNumber: "200", role: "cuisine", tabs: ["orders"], who: "Toute la cuisine" },
+  { key: "serveurs", name: "Serveurs", email: "serveurs@patatheque.ca", employeeNumber: "300", role: "serveur", tabs: ["orders", "reservations"], who: "Tous les serveurs" },
 ];
 
 /** Demo only: the shared accounts come switched on with these passwords so the demo can be tried. */

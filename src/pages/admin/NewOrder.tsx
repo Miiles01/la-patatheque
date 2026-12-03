@@ -4,7 +4,7 @@ import { dishName } from "../../data/menu";
 import { addedLines, list, onStoreChange, orderRounds, refresh, submit, update, updateRound, type Order, type Round, type Stored } from "../../lib/demoStore";
 import { computeCharges, useCharges } from "../../lib/charges";
 import { useMenu } from "../../lib/menuStore";
-import { printTicket } from "../../lib/ticket";
+import { printOrder } from "./autoPrint";
 import { promoDiscount, promosStore } from "../../lib/promos";
 import { tablesStore } from "../../lib/reservations";
 import { isSharedProfile, listTeam, onTeamChange, type Member } from "../../lib/team";
@@ -787,7 +787,7 @@ export function NewOrderDialog({
 
                     {/* The button floats over the ticket; what scrolls behind it fades into the background. */}
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden lg:flex flex-col items-center bg-linear-to-b from-[#f3f1ee]/0 to-[#f3f1ee] to-55% px-6 pb-5 pt-12">
-                      <SendBar error={error} state={sendState} expanded={full} onExpand={() => setFull((v) => !v)} onPrint={order ? () => printTicket(order) : undefined} />
+                      <SendBar error={error} state={sendState} expanded={full} onExpand={() => setFull((v) => !v)} onPrint={order ? () => printOrder(order) : undefined} printed={!!order?.printedAt} />
                     </div>
                   </section>
                 </div>
@@ -806,7 +806,7 @@ export function NewOrderDialog({
               </button>
             ) : (
               <div className="flex flex-col gap-2">
-                <SendBar error={error} state={sendState} onPrint={order ? () => printTicket(order) : undefined} />
+                <SendBar error={error} state={sendState} onPrint={order ? () => printOrder(order) : undefined} printed={!!order?.printedAt} />
                 <button onClick={() => setView("menu")} className="py-1.5 text-sm font-bold text-ink/60">
                   ← Ajouter des plats
                 </button>
@@ -1040,11 +1040,14 @@ function SendBar({
   expanded,
   onExpand,
   onPrint,
+  printed,
 }: {
   error: string;
   state: SendState;
   /** Prints the order's ticket (once it has gone to the kitchen). */
   onPrint?: () => void;
+  /** Its ticket came out already: the button reads « Réimprimer ». */
+  printed?: boolean;
   /** Computer only: the ticket takes the whole width (the menu hides) or goes back to half. */
   expanded?: boolean;
   onExpand?: () => void;
@@ -1079,14 +1082,15 @@ function SendBar({
         {onPrint && (
           <button
             onClick={onPrint}
-            aria-label="Imprimer le ticket"
-            title="Imprimer le ticket"
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-ink/70 ring-1 ring-ink/10 transition-colors hover:bg-ink hover:text-paper"
+            aria-label={printed ? "Réimprimer le ticket" : "Imprimer le ticket"}
+            title={printed ? "Réimprimer le ticket" : "Imprimer le ticket"}
+            className={`flex h-12 items-center justify-center gap-2 rounded-full bg-white text-ink/70 ring-1 ring-ink/10 transition-colors hover:bg-ink hover:text-paper ${printed ? "px-4 text-sm font-bold" : "w-12"}`}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5" aria-hidden="true">
               <path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2" strokeLinejoin="round" />
               <rect x="7" y="14" width="10" height="6" rx="1" strokeLinejoin="round" />
             </svg>
+            {printed && "Réimprimer"}
           </button>
         )}
         {state && (

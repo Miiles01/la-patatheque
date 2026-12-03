@@ -39,7 +39,10 @@ function lineHtml(l: OrderLine) {
 /** A round added to the order later (« Ajout »): printed on its own, with only its dishes. */
 export type TicketRound = { n: number; at: string; lines: OrderLine[] };
 
-export function ticketHtml(o: Stored<Order>, round?: TicketRound) {
+/** Paper roll width: 80 mm (72 mm printed) or 58 mm (48 mm printed). */
+export type PaperWidth = 80 | 58;
+
+export function ticketHtml(o: Stored<Order>, round?: TicketRound, paper: PaperWidth = 80) {
   const info = businessInfo.get();
   const ajout = round && round.n > 0 ? round : undefined;
   const when = new Date(ajout ? ajout.at : o.createdAt);
@@ -68,10 +71,10 @@ ${o.discount > 0 ? `<div class="row"><span>RABAIS${o.promoCode ? ` (${esc(o.prom
 <div class="row"><span>GRAND TOTAL</span><span class="amt">${money(o.total)}</span></div>`;
 
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Ticket #${esc(num)}</title><style>
-@page { size: 80mm auto; margin: 0; }
+@page { size: ${paper}mm auto; margin: 0; }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: #fff; color: #000; }
-body { width: 72mm; margin: 0 auto; padding: 4mm 0 8mm; font: 15px/1.35 "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif; font-stretch: condensed; text-transform: uppercase; }
+body { width: ${paper === 58 ? 48 : 72}mm; margin: 0 auto; padding: 4mm 0 8mm; font: 15px/1.35 "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif; font-stretch: condensed; text-transform: uppercase; }
 .c { text-align: center; }
 h1 { margin: 0 0 1mm; font-size: 21px; font-weight: 400; letter-spacing: .03em; }
 hr { border: 0; border-top: 1px dashed #000; margin: 2.5mm 0; }
@@ -102,14 +105,14 @@ ${flagged ? `<div class="req">Demande du client: ${esc(flagged)}</div><hr>` : ""
 }
 
 /** Opens the print dialog with the ticket. Uses a hidden frame so no pop-up can be blocked. */
-export function printTicket(o: Stored<Order>, round?: TicketRound) {
+export function printTicket(o: Stored<Order>, round?: TicketRound, paper: PaperWidth = 80) {
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
   frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
   document.body.appendChild(frame);
   const doc = frame.contentDocument!;
   doc.open();
-  doc.write(ticketHtml(o, round));
+  doc.write(ticketHtml(o, round, paper));
   doc.close();
   const go = () => {
     frame.contentWindow!.focus();
@@ -118,4 +121,90 @@ export function printTicket(o: Stored<Order>, round?: TicketRound) {
   };
   // Wait a tick so the layout is ready before the dialog opens.
   window.setTimeout(go, 150);
+}
+
+/**
+ * The same ticket as plain text, for a Bluetooth thermal printer driven by the RawBT app on
+ * Android (it prints straight away, no dialog): 48 characters a line on 80 mm paper, 32 on 58 mm.
+ */
+export function ticketText(o: Stored<Order>, round?: TicketRound, paper: PaperWidth = 80) {
+  const cols = paper === 58 ? 32 : 48;
+  const info = businessInfo.get();
+  const ajout = round && round.n > 0 ? round : undefined;
+  const when = new Date(ajout ? ajout.at : o.createdAt);
+  const lines = ajout ? ajout.lines : o.lines;
+  const num = o.id.replace(/^#/, "");
+  const out: string[] = [];
+  const dash = "-".repeat(cols);
+  const center = (t: string) => " ".repeat(Math.max(0, Math.floor((cols - t.length) / 2))) + t;
+  const wrap = (t: string, indent = "") => {
+    const words = t.split(/\s+/);
+    let line = "";
+    for (const w of words) {
+      if ((line + " " + w).trim().length > cols) {
+        out.push(line);
+        line = indent + w;
+      } else line = line ? `${line} ${w}` : w;
+    }
+    if (line) out.push(line);
+  };
+  const row = (a: string, b: string) => {
+    const room = cols - b.length - 1;
+    out.push(a.length > room ? a.slice(0, room) + " " + b : a + " ".repeat(cols - a.length - b.length) + b);
+  };
+  const money = (n: number) => `${n.toFixed(2).replace(".", ",")} $`;
+
+  out.push(center("LA PATATHEQUE"));
+  wrap(`${info.address.split(",")[0].trim().toUpperCase()}, QC, CA`);
+  out.push(center(`TEL: ${info.phoneDisplay}`));
+  out.push(center(stamp(when)));
+  out.push(dash);
+  if (o.mode === "surplace") {
+    out.push(`TABLE ${o.table ?? ""}`);
+    if (o.server) out.push(`SERVEUR: ${o.server.toUpperCase()}`);
+  } else {
+    out.push(o.name.toUpperCase());
+    if (o.address) wrap(o.address.toUpperCase());
+    if (o.phone) out.push(`TEL: ${o.phone}`);
+    if (o.mode === "emporter") out.push(`POUR: ${(o.when || "Dès que possible").toUpperCase()}`);
+  }
+  out.push(dash);
+  out.push(center(o.paid ? "PAYE" : o.mode === "livraison" ? "A PAYER A LA LIVRAISON" : "A PAYER AU COMPTOIR"));
+  out.push(dash);
+  wrap(`COMMANDE #${num} - ${ajout ? `AJOUT N° ${ajout.n}` : MODE[o.mode]}`);
+  out.push(dash);
+  for (const l of lines) {
+    row((categoryName(l.category) || "Plat").toUpperCase(), money(l.price * l.qty));
+    wrap(`${l.qty}X ${l.name.toUpperCase()}`);
+    if (l.size) out.push(`TAILLE: ${l.size}`);
+    out.push(dash);
+  }
+  const request = o.notes && !ajout ? o.notes.trim() : "";
+  if (request) {
+    if (hasAllergy(o.notes)) out.push(center("*** ALLERGIE ***"));
+    wrap(`Demande du client: ${request}`);
+    out.push(dash);
+  }
+  if (ajout) {
+    row("SOUS-TOTAL AJOUT", money(ajout.lines.reduce((n, l) => n + l.price * l.qty, 0)));
+  } else {
+    row("SOUS-TOTAL", money(o.subtotal));
+    if (o.discount > 0) row("RABAIS", `-${money(o.discount)}`);
+    row("TAXE", money((o.charges ?? []).reduce((n, c) => n + c.amount, 0)));
+    row("TOTAL", money(o.total));
+    row("GRAND TOTAL", money(o.total));
+  }
+  out.push("", "", "", "");
+  return out.join("\n");
+}
+
+/**
+ * Sends the ticket to the RawBT app (Android), which prints it on the paired Bluetooth printer
+ * without asking. Needs RawBT installed on the tablet; elsewhere nothing happens.
+ */
+export function printWithRawBT(o: Stored<Order>, round?: TicketRound, paper: PaperWidth = 80) {
+  const bytes = new TextEncoder().encode(ticketText(o, round, paper));
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  window.location.href = `rawbt:base64,${btoa(bin)}`;
 }

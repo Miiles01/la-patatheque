@@ -16,6 +16,8 @@ export type Settings = {
   deliveryMinimum: number;
   /** Sound played in Commandes when an order comes in (see lib/sounds); "" = silent. */
   orderSound: string;
+  /** Play it again every few seconds while an order waits to be accepted. */
+  repeatSound: boolean;
   /**
    * Where the site's « Commander » buttons go (Paramètres → Bouton Commander):
    * "menu" = the site's menu (which offers ordering for pickup when `pickup` is on),
@@ -34,6 +36,7 @@ const DEFAULTS: Settings = {
   delivery: false,
   deliveryMinimum: 10,
   orderSound: DEFAULT_ORDER_SOUND,
+  repeatSound: true,
   orderButton: "external",
   // The restaurant's RestoMenu page, which still took their orders when this site opened.
   externalUrl: restaurant.orderUrl,

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { live } from "../../lib/api";
-import { list, onStoreChange, refresh, type Collection } from "../../lib/demoStore";
+import { list, onStoreChange, orderRounds, refresh, type Collection } from "../../lib/demoStore";
 import { refreshBookings } from "../../lib/reservations";
 import { getSettings } from "../../lib/settings";
 import { playOrderSound } from "../../lib/sounds";
@@ -66,11 +66,25 @@ export function markOrderTakenHere(id: string) {
   takenHere.add(id);
 }
 
+/** How often the sound comes back while an order waits to be accepted. */
+const REPEAT_EVERY = 15_000;
+
 function useNewOrderChime(onOrders: boolean) {
   const seen = useRef<Set<string> | null>(null);
   const active = useRef(onOrders);
   useEffect(() => {
     active.current = onOrders;
+  }, [onOrders]);
+  // During a rush, an order nobody accepted keeps ringing (Paramètres → Notifications).
+  useEffect(() => {
+    if (!onOrders) return;
+    const t = window.setInterval(() => {
+      const { orderSound, repeatSound } = getSettings();
+      if (!repeatSound) return;
+      const waiting = list("orders").some((o) => !o.closed && orderRounds(o).some((r) => r.status === "nouvelle"));
+      if (waiting) playOrderSound(orderSound);
+    }, REPEAT_EVERY);
+    return () => window.clearInterval(t);
   }, [onOrders]);
   useEffect(() => {
     // Real site: the 8-second refresh brings new orders. Demo: an order placed on the

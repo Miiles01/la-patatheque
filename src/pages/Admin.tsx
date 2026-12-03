@@ -22,10 +22,10 @@ import {
   type Stored,
 } from "../lib/demoStore";
 import { live } from "../lib/api";
-import { printTicket, hasAllergy } from "../lib/ticket";
+import { hasAllergy } from "../lib/ticket";
 import { Link } from "../lib/router";
 import { useLiveSync, useSaveError } from "./admin/live";
-import { useAutoPrint, useAutoPrintSwitch } from "./admin/autoPrint";
+import { openedInKitchen, printOrder, useAutoPrint, usePrintSettings, type PrintMode } from "./admin/autoPrint";
 import { KitchenBoard, type BoardItem } from "./admin/KitchenBoard";
 import { MarketingView } from "./admin/Marketing";
 import { NewOrderDialog } from "./admin/NewOrder";
@@ -85,6 +85,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "settings", label: "Paramètres" },
   { id: "team", label: "Équipe" },
 ];
+
+const TAB_LABELS = Object.fromEntries(TABS.map((t) => [t.id, t.label])) as Record<string, string>;
 
 function useStore() {
   const newest = <T extends { createdAt: string }>(rows: T[]) => [...rows].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -1447,25 +1449,43 @@ function DayHistory({ orders, onClose }: { orders: Stored<Order>[]; onClose: () 
  * Automatic printing on this device: black when on, grey when off. Meant for the
  * computer next to the kitchen printer, so tickets don't print twice.
  */
+/**
+ * Ticket printing on this device: when (never, when an order is opened, as soon as it arrives),
+ * how (the browser's print window, or RawBT on an Android tablet with a Bluetooth printer) and
+ * the paper's width. Black with a dot when this device prints.
+ */
 function AutoPrintButton() {
-  const [on, setOn] = useAutoPrintSwitch();
-  const [tip, setTip] = useState(false);
+  const [print, setPrint] = usePrintSettings();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!tip) return;
-    const t = window.setTimeout(() => setTip(false), 5000);
-    return () => window.clearTimeout(t);
-  }, [tip]);
+    if (!open) return;
+    const close = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  const on = print.mode !== "off";
+  const pill = (active: boolean) => `rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${active ? "bg-ink text-paper" : "bg-ink/5 text-ink/60 hover:bg-ink/10 hover:text-ink"}`;
+  const MODES: { id: PrintMode; label: string; hint: string }[] = [
+    { id: "off", label: "Jamais", hint: "Cet appareil n'imprime pas tout seul (le bouton Imprimer reste là)." },
+    { id: "open", label: "À l'ouverture", hint: "Toucher une commande l'accepte et imprime son ticket, la première fois seulement." },
+    { id: "arrival", label: "À l'arrivée", hint: "Chaque nouvelle commande et chaque ajout s'impriment dès qu'ils arrivent." },
+  ];
+
   return (
-    <div className="relative">
+    <div ref={box} className="relative">
       <button
-        onClick={() => {
-          setOn(!on);
-          setTip(true);
-        }}
-        aria-pressed={on}
-        aria-label={on ? "Impression automatique activée sur cet appareil" : "Impression automatique désactivée"}
-        title={on ? "Impression automatique : activée sur cet appareil" : "Impression automatique : désactivée"}
-        className={`relative flex h-10 w-9 items-center justify-center transition-colors ${on ? "text-ink" : "text-ink/35 hover:text-ink/70"}`}
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        aria-label="Impression des tickets sur cet appareil"
+        title="Impression des tickets"
+        className={`relative flex h-10 w-9 items-center justify-center transition-colors ${on || open ? "text-ink" : "text-ink/35 hover:text-ink/70"}`}
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={on ? 2.1 : 1.8} className="h-5 w-5" aria-hidden="true">
           <path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2" strokeLinejoin="round" />
@@ -1473,13 +1493,56 @@ function AutoPrintButton() {
         </svg>
         {on && <span className="absolute right-0.5 top-1.5 h-2 w-2 rounded-full bg-green-600 ring-2 ring-white" aria-hidden="true" />}
       </button>
-      {tip && (
-        <p role="status" className="absolute right-0 top-full z-40 mt-2 w-64 rounded-xl bg-ink px-3.5 py-2.5 text-xs text-paper shadow-xl">
-          {on
-            ? "Impression automatique activée sur cet appareil : chaque nouvelle commande et chaque ajout imprime son ticket."
-            : "Impression automatique désactivée sur cet appareil."}
-        </p>
-      )}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            role="dialog"
+            aria-label="Impression des tickets"
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute right-0 top-full z-40 mt-2 w-80 origin-top-right rounded-2xl border border-ink/10 bg-white p-4 shadow-xl"
+          >
+            <p className="font-display font-bold">Impression sur cet appareil</p>
+            <p className="mt-0.5 text-xs text-ink/50">Réglez-la sur la tablette à côté de l'imprimante seulement.</p>
+
+            <p className="mt-4 text-xs font-bold uppercase tracking-wider text-ink/45">Imprimer</p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {MODES.map((m) => (
+                <button key={m.id} onClick={() => setPrint({ mode: m.id })} aria-pressed={print.mode === m.id} className={pill(print.mode === m.id)}>
+                  {m.label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-1.5 text-xs text-ink/50">{MODES.find((m) => m.id === print.mode)!.hint}</p>
+
+            <p className="mt-4 text-xs font-bold uppercase tracking-wider text-ink/45">Avec</p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              <button onClick={() => setPrint({ method: "browser" })} aria-pressed={print.method === "browser"} className={pill(print.method === "browser")}>
+                Navigateur
+              </button>
+              <button onClick={() => setPrint({ method: "rawbt" })} aria-pressed={print.method === "rawbt"} className={pill(print.method === "rawbt")}>
+                RawBT (tablette Android)
+              </button>
+            </div>
+            <p className="mt-1.5 text-xs text-ink/50">
+              {print.method === "rawbt"
+                ? "Le ticket part directement à l'imprimante Bluetooth jumelée dans l'application RawBT, sans fenêtre d'impression."
+                : "La fenêtre d'impression du navigateur s'ouvre pour chaque ticket."}
+            </p>
+
+            <p className="mt-4 text-xs font-bold uppercase tracking-wider text-ink/45">Papier</p>
+            <div className="mt-2 flex gap-1.5">
+              {([80, 58] as const).map((w) => (
+                <button key={w} onClick={() => setPrint({ paper: w })} aria-pressed={print.paper === w} className={pill(print.paper === w)}>
+                  {w} mm
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -1648,22 +1711,31 @@ function AcceptButton({ onAccept }: { onAccept: () => void }) {
 }
 
 /** Prints the order's ticket (thermal printer, 80 mm). */
-function PrintButton({ o }: { o: Stored<Order> }) {
+function PrintButton({ o, round, printed }: { o: Stored<Order>; round?: Round; printed?: boolean }) {
+  const label = printed ? "Réimprimer le ticket" : "Imprimer le ticket";
   return (
     <button
       onClick={(e) => {
         e.stopPropagation();
-        printTicket(o);
+        printOrder(o, round);
       }}
       onPointerDown={(e) => e.stopPropagation()}
-      aria-label="Imprimer le ticket"
-      title="Imprimer le ticket"
+      aria-label={label}
+      title={label}
       className="flex h-10 w-10 items-center justify-center rounded-full bg-ink/5 text-ink/60 hover:bg-ink/10 hover:text-ink transition-colors"
     >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5" aria-hidden="true">
-        <path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2" strokeLinejoin="round" />
-        <rect x="7" y="14" width="10" height="6" rx="1" strokeLinejoin="round" />
-      </svg>
+      {printed ? (
+        // Printed already: the arrow says « again ».
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5" aria-hidden="true">
+          <path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h7" strokeLinejoin="round" />
+          <path d="M20 13a4 4 0 1 1-1.2-2.8M20 8.5v2.5h-2.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5" aria-hidden="true">
+          <path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2" strokeLinejoin="round" />
+          <rect x="7" y="14" width="10" height="6" rx="1" strokeLinejoin="round" />
+        </svg>
+      )}
     </button>
   );
 }
@@ -1698,8 +1770,8 @@ function RoundCard({ o, round, rounds, now, look }: { o: Stored<Order>; round: R
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 pt-3">
         <span className="text-xs font-semibold text-ink/55">{o.mode === "surplace" && o.server ? o.server : ""}</span>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
-          {round.status === "nouvelle" && <AcceptButton onAccept={() => updateRound(o, round.n, { status: "preparation" })} />}
-          <PrintButton o={o} />
+          {round.status === "nouvelle" && <AcceptButton onAccept={() => openedInKitchen(o, [round])} />}
+          <PrintButton o={o} round={round} printed={!!round.printedAt} />
           <PaidCoin o={o} />
         </div>
       </div>
@@ -1747,9 +1819,9 @@ function TableRoundsCard({ o, rounds, now, look }: { o: Stored<Order>; rounds: R
         <span className="text-xs font-semibold text-ink/55">{o.mode === "surplace" && o.server ? o.server : ""}</span>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
           {rounds.some((r) => r.status === "nouvelle") && (
-            <AcceptButton onAccept={() => rounds.forEach((r) => r.status === "nouvelle" && updateRound(o, r.n, { status: "preparation" }))} />
+            <AcceptButton onAccept={() => openedInKitchen(o, rounds)} />
           )}
-          <PrintButton o={o} />
+          <PrintButton o={o} printed={rounds.every((r) => !!r.printedAt)} />
           <PaidCoin o={o} />
         </div>
       </div>
@@ -2115,6 +2187,8 @@ function Orders({ orders, user }: { orders: Stored<Order>[]; user: Member }) {
             ) : null
           }
           onOpen={(it) => {
+            // Opening an order in the kitchen accepts it, and prints it the first time on the printing device.
+            openedInKitchen(it.o, it.round ? [it.round] : it.rounds);
             setOpenWide(true);
             setOpenRound(it.round?.n);
             setOpenId(it.o.id);
@@ -2344,6 +2418,13 @@ function PasswordInput({ value, onChange }: { value: string; onChange: (v: strin
 function SharedAccess({ team, onCreated }: { team: Member[]; onCreated: (c: { email: string; number: string; password: string }) => void }) {
   const [opening, setOpening] = useState<string | null>(null);
   const [pw, setPw] = useState("");
+  // These accounts' pages are fixed: one made with an older list is brought up to date.
+  useEffect(() => {
+    for (const p of SHARED_PROFILES) {
+      const m = team.find((x) => x.employeeNumber === p.employeeNumber && x.email === p.email);
+      if (m && JSON.stringify(m.tabs ?? []) !== JSON.stringify(p.tabs)) updateMember(m.id, { tabs: p.tabs });
+    }
+  }, [team]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -2373,7 +2454,7 @@ function SharedAccess({ team, onCreated }: { team: Member[]; onCreated: (c: { em
     <section className="mb-8">
       <h2 className="font-display font-bold text-lg">Accès partagés</h2>
       <p className="mb-3 text-sm text-ink/55">
-        Un seul accès pour toute la cuisine et un pour tous les serveurs : ils voient seulement Commandes, Réservations, Menu et Horaires.
+        Un seul accès pour toute la cuisine et un pour tous les serveurs, avec seulement ce qu'il faut pendant le service : pas de prix du menu, de paramètres ni de rapports.
       </p>
       <div className="grid gap-3 md:grid-cols-2">
         {SHARED_PROFILES.map((p) => {
@@ -2395,7 +2476,7 @@ function SharedAccess({ team, onCreated }: { team: Member[]; onCreated: (c: { em
               <p className="mt-3 text-sm">
                 No d'employé <span className="rounded-md bg-ink px-2 py-0.5 font-mono font-bold text-paper">{p.employeeNumber}</span>
               </p>
-              <p className="mt-1.5 text-xs text-ink/50">Commandes · Réservations · Menu · Horaires</p>
+              <p className="mt-1.5 text-xs text-ink/50">{p.tabs.map((t) => TAB_LABELS[t] ?? t).join(" · ")}</p>
               {!live && on && (
                 <p className="mt-2 text-xs text-ink/50">
                   Démo : mot de passe <span className="font-mono font-bold text-ink">{SHARED_DEMO_PASSWORD[p.key]}</span>
