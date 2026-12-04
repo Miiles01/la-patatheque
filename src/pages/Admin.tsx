@@ -682,7 +682,6 @@ function Panel({ user, onLogout }: { user: Member; onLogout: () => void }) {
                   <span className="block text-ink/50">{ROLES[user.role].label}</span>
                 </span>
               </div>
-              <ThemePicker userId={user.id} />
               <button
                 onClick={onLogout}
                 className="mt-3 w-full rounded-xl border border-ink/10 px-3 py-2 text-xs font-bold text-ink/60 hover:bg-ink/5 hover:text-ink"
@@ -698,7 +697,6 @@ function Panel({ user, onLogout }: { user: Member; onLogout: () => void }) {
               >
                 {user.name.charAt(0)}
               </span>
-              <ThemePicker userId={user.id} compact />
               <button
                 onClick={onLogout}
                 aria-label="Déconnexion"
@@ -734,38 +732,39 @@ function Panel({ user, onLogout }: { user: Member; onLogout: () => void }) {
             Modification non enregistrée : {saveError}
           </p>
         )}
-        {/* Real site: top margin where the bar used to be, so pages don't start against the
-            edge. The demo has its sample-data row there instead. Phones: just enough to
-            clear the menu button. */}
-        <main className={`mx-auto max-w-6xl px-5 md:px-8 pt-20 pb-10 lg:pb-12 ${live ? "md:pt-24" : "md:pt-8"}`}>
-          {/* Demo only: sample data controls. */}
-          {!live && (
-            <div className="mb-6 -mt-2 flex flex-wrap items-center justify-end gap-2">
-              <span
-                title="Démo : les données sont enregistrées dans ce navigateur. En production, elles vont dans la base de données."
-                className="rounded-full bg-orange/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-ink/70"
-              >
-                Démo
-              </span>
-              {user.owner && (
-                <>
-                  <button onClick={loadSamples} className="rounded-full border border-ink/15 px-4 py-2 text-xs font-bold hover:border-ink/40">
-                    Charger des exemples
-                  </button>
-                  <button
-                    onClick={() => {
-                      if (window.confirm("Effacer toutes les données de démonstration de ce navigateur ?")) {
-                        (["orders", "subscribers", "applications", "catering", "events"] as Collection[]).forEach(clear);
-                      }
-                    }}
-                    className="rounded-full px-4 py-2 text-xs font-bold text-ink/60 hover:bg-ink/5"
-                  >
-                    Vider
-                  </button>
-                </>
-              )}
-            </div>
-          )}
+        {/* Phones: just enough top room to clear the menu button. */}
+        <main className="mx-auto max-w-6xl px-5 md:px-8 pt-20 pb-10 md:pt-8 lg:pb-12">
+          {/* Top of every page: the theme icon; in the demo, also the sample-data controls. */}
+          <div className="mb-6 -mt-2 flex flex-wrap items-center justify-end gap-2">
+            {!live && (
+              <>
+                <span
+                  title="Démo : les données sont enregistrées dans ce navigateur. En production, elles vont dans la base de données."
+                  className="rounded-full bg-orange/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-ink/70"
+                >
+                  Démo
+                </span>
+                {user.owner && (
+                  <>
+                    <button onClick={loadSamples} className="rounded-full border border-ink/15 px-4 py-2 text-xs font-bold hover:border-ink/40">
+                      Charger des exemples
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (window.confirm("Effacer toutes les données de démonstration de ce navigateur ?")) {
+                          (["orders", "subscribers", "applications", "catering", "events"] as Collection[]).forEach(clear);
+                        }
+                      }}
+                      className="rounded-full px-4 py-2 text-xs font-bold text-ink/60 hover:bg-ink/5"
+                    >
+                      Vider
+                    </button>
+                  </>
+                )}
+              </>
+            )}
+            <ThemeButton userId={user.id} />
+          </div>
           {!allowed.length && (
             <Empty text="Votre compte n'a accès à aucune page pour l'instant. Demandez au propriétaire de vous en attribuer dans Équipe." />
           )}
@@ -2928,49 +2927,26 @@ const THEME_CHOICES: { id: ThemeChoice; label: string; hint: string; icon: React
 ];
 
 /**
- * Light or dark panel, for the signed-in person on this device. Auto (the default) follows the clock,
- * like the public site: light by day, dark from sunset.
+ * Light or dark panel, for the signed-in person on this device: one icon at the top of every page.
+ * Each tap goes to the next one: light → auto (by the clock, like the public site) → dark.
  */
-function ThemePicker({ userId, compact = false }: { userId: string; compact?: boolean }) {
+function ThemeButton({ userId }: { userId: string }) {
   const [choice, setChoice] = useState<ThemeChoice>(() => getThemeChoice(userId));
-  const pick = (c: ThemeChoice) => {
-    setThemeChoice(userId, c);
-    setChoice(c);
-  };
-  if (compact) {
-    const i = THEME_CHOICES.findIndex((c) => c.id === choice);
-    const current = THEME_CHOICES[i]!;
-    const next = THEME_CHOICES[(i + 1) % THEME_CHOICES.length]!;
-    return (
-      <button
-        onClick={() => pick(next.id)}
-        aria-label={`Thème : ${current.label}. Passer à ${next.label}`}
-        title={`Thème : ${current.label} (${current.hint})`}
-        className="w-11 h-11 flex items-center justify-center rounded-xl text-ink/55 hover:bg-ink/5 hover:text-ink"
-      >
-        {current.icon}
-      </button>
-    );
-  }
+  const order: ThemeChoice[] = ["light", "auto", "dark"];
+  const current = THEME_CHOICES.find((c) => c.id === choice)!;
+  const nextId = order[(order.indexOf(choice) + 1) % order.length]!;
+  const next = THEME_CHOICES.find((c) => c.id === nextId)!;
   return (
-    <div className="mt-3">
-      <div role="radiogroup" aria-label="Thème" className="grid grid-cols-3 gap-0.5 rounded-xl bg-ink/5 p-0.5">
-        {THEME_CHOICES.map((c) => (
-          <button
-            key={c.id}
-            role="radio"
-            aria-checked={choice === c.id}
-            title={c.hint}
-            onClick={() => pick(c.id)}
-            className={`flex items-center justify-center gap-1.5 rounded-[10px] py-1.5 text-[11px] font-bold transition-colors ${
-              choice === c.id ? "bg-white text-ink shadow-sm" : "text-ink/50 hover:text-ink"
-            }`}
-          >
-            {c.icon}
-            {c.label}
-          </button>
-        ))}
-      </div>
-    </div>
+    <button
+      onClick={() => {
+        setThemeChoice(userId, nextId);
+        setChoice(nextId);
+      }}
+      aria-label={`Thème : ${current.label} (${current.hint}). Passer à ${next.label}`}
+      title={`Thème : ${current.label} — ${current.hint}`}
+      className="flex h-9 w-9 items-center justify-center rounded-full border border-ink/15 text-ink/70 transition-colors hover:border-ink/40 hover:text-ink"
+    >
+      <span className="[&>svg]:h-[18px] [&>svg]:w-[18px]">{current.icon}</span>
+    </button>
   );
 }
