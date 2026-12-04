@@ -29,7 +29,7 @@ export function useChoicePicker(labels: { title: string; cancel: string }): [(a:
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-[120] flex items-end justify-center bg-ink/50 p-4 sm:items-center"
+          className="fixed inset-0 z-[120] flex items-end justify-center bg-night/50 p-4 sm:items-center"
           onClick={() => setAsking(null)}
           data-lenis-prevent
         >
@@ -56,7 +56,7 @@ export function useChoicePicker(labels: { title: string; cancel: string }): [(a:
                     asking.onPick(c);
                     setAsking(null);
                   }}
-                  className="rounded-xl border border-ink/15 px-3 py-3 text-left text-sm font-bold transition-colors hover:border-red-600 hover:bg-red-600 hover:text-paper active:scale-[0.98]"
+                  className="rounded-xl border border-ink/15 px-3 py-3 text-left text-sm font-bold transition-colors hover:border-red-600 hover:bg-red-600 hover:text-snow active:scale-[0.98]"
                 >
                   {c}
                 </button>

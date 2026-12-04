@@ -14,6 +14,29 @@
     <meta name="description" content="La meilleure pizza de l'Est depuis 45 ans. Pizza, poutine, sous-marins et super spéciaux sur Sherbrooke Est à Pointe-aux-Trembles. Commande en ligne pour emporter et réservation de table." />
     <link rel="canonical" href="https://patatheque.ca/" />
     <meta name="theme-color" content="#fffaf3" />
+    <script>
+      // Dark from sunset to sunrise (copy of isNight() in src/lib/theme.ts), set before the page draws.
+      // In the admin panel, the last choice made on this device (always light / always dark) wins.
+      (function () {
+        try {
+          var d = new Date(), r = Math.PI / 180, lat = 45.65, lon = -73.5;
+          var day = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5), g = (2 * Math.PI / 365) * (day - 1);
+          var eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+          var de = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+          var c = Math.cos(90.833 * r) / (Math.cos(lat * r) * Math.cos(de)) - Math.tan(lat * r) * Math.tan(de);
+          var ha = Math.acos(Math.max(-1, Math.min(1, c))) / r, noon = 720 - 4 * lon - eq - d.getTimezoneOffset();
+          var now = d.getHours() * 60 + d.getMinutes(), dark = now < noon - 4 * ha || now >= noon + 4 * ha;
+          if (/\/admin\/?$/.test(location.pathname)) {
+            var v = localStorage.getItem("patatheque-theme:admin-last");
+            if (v === "light" || v === "dark") dark = v === "dark";
+          }
+          if (dark) {
+            document.documentElement.classList.add("dark");
+            document.querySelector('meta[name="theme-color"]').setAttribute("content", "#140d0a");
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

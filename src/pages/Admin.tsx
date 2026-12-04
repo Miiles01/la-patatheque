@@ -38,6 +38,7 @@ import { ReservationsView } from "./admin/Reservations";
 import { HoursView, SettingsView } from "./admin/SettingsHours";
 import { beforeTax, useSalesHistory, type SalesPeriod, type SalesPoint } from "../lib/salesHistory";
 import { Card, EditButton, Empty, inputCls, SectionHead, SegmentedTabs } from "./admin/ui";
+import { getThemeChoice, setThemeChoice, useTheme, type ThemeChoice } from "../lib/theme";
 import {
   addMember,
   authenticate,
@@ -136,6 +137,8 @@ export function AdminPage() {
   }, []);
   // A member who is removed or deactivated is signed out on their next render.
   const user = team.find((m) => m.id === userId && m.active) ?? null;
+  // By the clock, unless this person chose always light or always dark (in their profile, below the menu).
+  useTheme(user?.id ?? null);
 
   const logout = () => {
     signOut();
@@ -217,7 +220,7 @@ function OwnerSetup({ onSuccess }: { onSuccess: (m: Member) => void }) {
           <button
             type="submit"
             disabled={busy}
-            className="mt-2 rounded-full bg-red-600 px-8 py-4 text-sm font-bold text-paper hover:bg-red-700 disabled:opacity-60 transition-colors"
+            className="mt-2 rounded-full bg-red-600 px-8 py-4 text-sm font-bold text-snow hover:bg-red-700 disabled:opacity-60 transition-colors"
           >
             {busy ? "Création…" : "Créer mon compte"}
           </button>
@@ -288,7 +291,7 @@ function Login({ onSuccess }: { onSuccess: (m: Member) => void }) {
           <button
             type="submit"
             disabled={busy}
-            className="mt-2 rounded-full bg-red-600 px-8 py-4 text-sm font-bold text-paper hover:bg-red-700 disabled:opacity-60 transition-colors"
+            className="mt-2 rounded-full bg-red-600 px-8 py-4 text-sm font-bold text-snow hover:bg-red-700 disabled:opacity-60 transition-colors"
           >
             {busy ? "Connexion…" : "Se connecter"}
           </button>
@@ -464,7 +467,7 @@ function EssentialSteps({
             <span
               data-step
               className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-                done[e.id] ? "bg-green-700 text-paper" : "border-2 border-red-600 bg-white text-red-600"
+                done[e.id] ? "bg-green-700 text-snow" : "border-2 border-red-600 bg-white text-red-600"
               }`}
             >
               {done[e.id] ? (
@@ -539,7 +542,7 @@ function EssentialsButton({ compact, allowed, onOpen }: { compact: boolean; allo
           onClick={() => setOpen((v) => !v)}
           title={`Essentiels ${count}/${items.length}`}
           aria-label={`Essentiels : ${count} sur ${items.length}`}
-          className={`relative flex h-11 w-11 items-center justify-center rounded-xl text-xs font-black ${complete ? "bg-green-700/10 text-green-800" : "bg-red-600 text-paper"}`}
+          className={`relative flex h-11 w-11 items-center justify-center rounded-xl text-xs font-black ${complete ? "bg-green-700/10 text-green-800" : "bg-red-600 text-snow"}`}
         >
           {complete ? "✓" : `${count}/${items.length}`}
         </button>
@@ -548,17 +551,17 @@ function EssentialsButton({ compact, allowed, onOpen }: { compact: boolean; allo
           ✓ Essentiels complétés
         </button>
       ) : (
-        <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="w-full rounded-xl bg-red-600 p-3 text-left text-paper hover:bg-red-700 transition-colors">
+        <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="w-full rounded-xl bg-red-600 p-3 text-left text-snow hover:bg-red-700 transition-colors">
           <span className="flex items-center justify-between text-sm font-bold">
             Essentiels
-            <span className="tabular-nums text-paper/80">
+            <span className="tabular-nums text-snow/80">
               {count}/{items.length}
             </span>
           </span>
-          <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-paper/25">
-            <span className="block h-full rounded-full bg-paper transition-all" style={{ width: `${pct}%` }} />
+          <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-snow/25">
+            <span className="block h-full rounded-full bg-snow transition-all" style={{ width: `${pct}%` }} />
           </span>
-          <span className="mt-2 block text-[11px] text-paper/80">
+          <span className="mt-2 block text-[11px] text-snow/80">
             Prochaine étape : {items.find((e) => !done[e.id])?.title}
           </span>
         </button>
@@ -596,7 +599,7 @@ function Panel({ user, onLogout }: { user: Member; onLogout: () => void }) {
   return (
     <div className="min-h-svh bg-white text-ink">
       {/* Phones: the sidebar slides over a dimmed page. */}
-      {sidebar && <div className="lg:hidden fixed inset-0 z-30 bg-ink/30" onClick={() => setSidebar(false)} />}
+      {sidebar && <div className="lg:hidden fixed inset-0 z-30 bg-night/30" onClick={() => setSidebar(false)} />}
 
       {/* Desktop: hiding the sidebar shrinks it to an icon rail. Phones: it slides away entirely. */}
       <aside
@@ -630,7 +633,7 @@ function Panel({ user, onLogout }: { user: Member; onLogout: () => void }) {
             // The logo; hovering the rail turns it into the button that opens the menu.
             <button onClick={() => setSidebar(true)} aria-label="Afficher le menu" title="Afficher le menu" className="relative h-9 w-9">
               <img src={asset("/favicon.svg")} alt="" className="h-9 w-9 transition-opacity duration-150 group-hover/rail:opacity-0" />
-              <span className="absolute inset-0 flex items-center justify-center rounded-lg bg-red-600 text-paper opacity-0 transition-opacity duration-150 group-hover/rail:opacity-100">
+              <span className="absolute inset-0 flex items-center justify-center rounded-lg bg-red-600 text-snow opacity-0 transition-opacity duration-150 group-hover/rail:opacity-100">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-5 h-5" aria-hidden="true">
                   <rect x="3" y="4" width="18" height="16" rx="2" />
                   <path d="M9 4v16M13 10l2 2-2 2" strokeLinecap="round" strokeLinejoin="round" />
@@ -656,9 +659,9 @@ function Panel({ user, onLogout }: { user: Member; onLogout: () => void }) {
               {sidebar && <span className="flex-1 text-left">{t.label}</span>}
               {!!counts[t.id] &&
                 (sidebar ? (
-                  <span className="rounded-full bg-red-600 px-1.5 min-w-5 text-[11px] leading-5 text-paper text-center">{counts[t.id]}</span>
+                  <span className="rounded-full bg-red-600 px-1.5 min-w-5 text-[11px] leading-5 text-snow text-center">{counts[t.id]}</span>
                 ) : (
-                  <span className="absolute top-1 right-1 min-w-4 h-4 rounded-full bg-red-600 px-1 text-[9px] font-bold leading-4 text-paper text-center">
+                  <span className="absolute top-1 right-1 min-w-4 h-4 rounded-full bg-red-600 px-1 text-[9px] font-bold leading-4 text-snow text-center">
                     {counts[t.id]}
                   </span>
                 ))}
@@ -671,7 +674,7 @@ function Panel({ user, onLogout }: { user: Member; onLogout: () => void }) {
           {sidebar ? (
             <>
               <div className="flex items-center gap-3">
-                <span className="w-9 h-9 shrink-0 rounded-full bg-red-600 text-paper flex items-center justify-center font-display font-bold text-sm">
+                <span className="w-9 h-9 shrink-0 rounded-full bg-red-600 text-snow flex items-center justify-center font-display font-bold text-sm">
                   {user.name.charAt(0)}
                 </span>
                 <span className="min-w-0 flex-1 text-xs leading-tight">
@@ -679,6 +682,7 @@ function Panel({ user, onLogout }: { user: Member; onLogout: () => void }) {
                   <span className="block text-ink/50">{ROLES[user.role].label}</span>
                 </span>
               </div>
+              <ThemePicker userId={user.id} />
               <button
                 onClick={onLogout}
                 className="mt-3 w-full rounded-xl border border-ink/10 px-3 py-2 text-xs font-bold text-ink/60 hover:bg-ink/5 hover:text-ink"
@@ -690,10 +694,11 @@ function Panel({ user, onLogout }: { user: Member; onLogout: () => void }) {
             <>
               <span
                 title={`${user.name} · ${ROLES[user.role].label}`}
-                className="w-9 h-9 rounded-full bg-red-600 text-paper flex items-center justify-center font-display font-bold text-sm"
+                className="w-9 h-9 rounded-full bg-red-600 text-snow flex items-center justify-center font-display font-bold text-sm"
               >
                 {user.name.charAt(0)}
               </span>
+              <ThemePicker userId={user.id} compact />
               <button
                 onClick={onLogout}
                 aria-label="Déconnexion"
@@ -725,7 +730,7 @@ function Panel({ user, onLogout }: { user: Member; onLogout: () => void }) {
         )}
 
         {saveError && (
-          <p role="alert" className="sticky top-0 z-20 bg-red-600 px-5 md:px-8 py-2.5 text-sm font-medium text-paper">
+          <p role="alert" className="sticky top-0 z-20 bg-red-600 px-5 md:px-8 py-2.5 text-sm font-medium text-snow">
             Modification non enregistrée : {saveError}
           </p>
         )}
@@ -1202,7 +1207,7 @@ function PaidCoin({ o }: { o: Stored<Order> }) {
       aria-label={o.paid ? "Payée (toucher pour annuler)" : "Non payée (toucher quand c'est payé)"}
       title={o.paid ? "Payée" : "Non payée"}
       className={`flex h-10 items-center justify-center gap-1.5 rounded-full pl-2.5 pr-3.5 transition-colors ${
-        o.paid ? "bg-green-700 text-paper" : "bg-ink/5 text-ink/35 hover:bg-ink/10 hover:text-ink/55"
+        o.paid ? "bg-green-700 text-snow" : "bg-ink/5 text-ink/35 hover:bg-ink/10 hover:text-ink/55"
       }`}
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-5 h-5 shrink-0" aria-hidden="true">
@@ -1240,7 +1245,7 @@ function OrderKind({ o }: { o: Stored<Order> }) {
 
 /** Kitchen status of a round, as a small coloured label. */
 const ROUND_STATUS: Record<OrderStatus, { label: string; cls: string }> = {
-  nouvelle: { label: "Nouvelle", cls: "bg-red-600 text-paper" },
+  nouvelle: { label: "Nouvelle", cls: "bg-red-600 text-snow" },
   preparation: { label: "En préparation", cls: "bg-orange/20 text-ink" },
   prete: { label: "Terminée", cls: "bg-green-700/12 text-green-800" },
   terminee: { label: "Terminée", cls: "bg-green-700/12 text-green-800" },
@@ -1290,7 +1295,7 @@ function RoundTimer({ round, now }: { round: Round; now: number }) {
     return <p className="-mt-1 text-xs font-semibold text-green-800">✓ Prête en {duration(minutes(Date.parse(round.doneAt) - Date.parse(round.at)))}</p>;
   }
   const min = minutes(now - Date.parse(round.at));
-  const tone = min >= 25 ? "bg-red-600 text-paper" : min >= 15 ? "bg-orange/25 text-ink" : "bg-ink/5 text-ink/70";
+  const tone = min >= 25 ? "bg-red-600 text-snow" : min >= 15 ? "bg-orange/25 text-ink" : "bg-ink/5 text-ink/70";
   return (
     <p className={`-mt-1 inline-flex items-center gap-1.5 self-start rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${tone}`} title="Temps d'attente">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5" aria-hidden="true">
@@ -1344,7 +1349,7 @@ function DayHistory({ orders, onClose }: { orders: Stored<Order>[]; onClose: () 
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18 }}
-      className="fixed inset-0 z-[95] flex items-center justify-center bg-ink/50 p-4 md:p-6"
+      className="fixed inset-0 z-[95] flex items-center justify-center bg-night/50 p-4 md:p-6"
       onClick={onClose}
       data-lenis-prevent
     >
@@ -1700,7 +1705,7 @@ function AcceptButton({ onAccept }: { onAccept: () => void }) {
       }}
       onPointerDown={(e) => e.stopPropagation()}
       data-accept
-      className="inline-flex h-10 items-center gap-1.5 rounded-full bg-green-700 px-4 text-xs font-bold text-paper hover:bg-green-800 transition-colors"
+      className="inline-flex h-10 items-center gap-1.5 rounded-full bg-green-700 px-4 text-xs font-bold text-snow hover:bg-green-800 transition-colors"
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="h-4 w-4" aria-hidden="true">
         <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -1743,7 +1748,7 @@ function PrintButton({ o, round, printed }: { o: Stored<Order>; round?: Round; p
 /** Red flag when the customer's note mentions an allergy. */
 function AllergyFlag({ notes }: { notes?: string }) {
   if (!hasAllergy(notes)) return null;
-  return <p className="rounded-lg bg-red-600 px-2.5 py-1.5 text-center text-sm font-extrabold uppercase tracking-wide text-paper">⚠ Allergie</p>;
+  return <p className="rounded-lg bg-red-600 px-2.5 py-1.5 text-center text-sm font-extrabold uppercase tracking-wide text-snow">⚠ Allergie</p>;
 }
 
 /** Kitchen card for one round of an order: who it is for, when, and the dishes. */
@@ -1754,7 +1759,7 @@ function RoundCard({ o, round, rounds, now, look }: { o: Stored<Order>; round: R
         <OrderKind o={o} />
         <span className="shrink-0 text-right text-xs text-ink/45 tabular-nums">
           {rounds > 1 && (
-            <span className={`mb-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${round.n ? "bg-red-600 text-paper" : "bg-ink/5 text-ink/60"}`}>
+            <span className={`mb-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${round.n ? "bg-red-600 text-snow" : "bg-ink/5 text-ink/60"}`}>
               {roundName(round.n)}
             </span>
           )}
@@ -1894,7 +1899,7 @@ function TableCard({ o, onOpen }: { o: Stored<Order>; onOpen: () => void }) {
 
 function TablesDialog({ onClose }: { onClose: () => void }) {
   return (
-    <div className="fixed inset-0 z-[95] flex items-stretch md:items-center justify-center bg-ink/50 md:p-6" onClick={onClose} data-lenis-prevent>
+    <div className="fixed inset-0 z-[95] flex items-stretch md:items-center justify-center bg-night/50 md:p-6" onClick={onClose} data-lenis-prevent>
       <div
         role="dialog"
         aria-modal="true"
@@ -2154,7 +2159,7 @@ function Orders({ orders, user }: { orders: Stored<Order>[]; user: Member }) {
             onClick={() => setAdding(true)}
             className="flex min-h-[230px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ink/15 text-ink/50 hover:border-red-600 hover:text-red-600 transition-colors"
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600 text-2xl text-paper">+</span>
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600 text-2xl text-snow">+</span>
             <span className="font-bold">Nouvelle commande</span>
           </button>
           {openTables.map((o) => (
@@ -2511,7 +2516,7 @@ function SharedAccess({ team, onCreated }: { team: Member[]; onCreated: (c: { em
                   </label>
                   {error && <p className="text-sm text-red-600">{error}</p>}
                   <div className="flex gap-2">
-                    <button type="submit" disabled={pw.length < 4 || busy} className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-paper hover:bg-red-700 disabled:opacity-40">
+                    <button type="submit" disabled={pw.length < 4 || busy} className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-snow hover:bg-red-700 disabled:opacity-40">
                       {busy ? "…" : m ? "Réactiver l'accès" : "Activer l'accès"}
                     </button>
                     <button type="button" onClick={() => setOpening(null)} className="rounded-full px-4 py-2.5 text-sm font-bold text-ink/55 hover:bg-ink/5">
@@ -2528,7 +2533,7 @@ function SharedAccess({ team, onCreated }: { team: Member[]; onCreated: (c: { em
                         setPw("");
                         setError("");
                       }}
-                      className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-paper hover:bg-red-700"
+                      className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-snow hover:bg-red-700"
                     >
                       Activer
                     </button>
@@ -2609,7 +2614,7 @@ function Team({ currentUser }: { currentUser: Member }) {
             setAdding((v) => !v);
             setCreated(null);
           }}
-          className="self-start sm:self-auto rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-paper hover:bg-red-700"
+          className="self-start sm:self-auto rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-snow hover:bg-red-700"
         >
           {adding ? "Annuler" : "+ Ajouter un membre"}
         </button>
@@ -2695,7 +2700,7 @@ function Team({ currentUser }: { currentUser: Member }) {
         {members.map((m) => (
           <li key={m.id} className={`rounded-2xl bg-white border border-ink/10 ${m.active ? "" : "opacity-60"}`}>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3 p-4 md:p-5">
-              <span className="w-10 h-10 shrink-0 rounded-full bg-red-600 text-paper flex items-center justify-center font-display font-bold">
+              <span className="w-10 h-10 shrink-0 rounded-full bg-red-600 text-snow flex items-center justify-center font-display font-bold">
                 {m.name.charAt(0)}
               </span>
               <div className="flex-1 min-w-[180px]">
@@ -2885,4 +2890,87 @@ function loadSamples() {
     if (listTeam().some((m) => m.email === email)) continue;
     addMember({ name, email, employeeNumber: nextEmployeeNumber(listTeam()), role: "serveur", password: generatePassword(), tabs: ROLES.serveur.tabs }).catch(() => {});
   }
+}
+
+const THEME_CHOICES: { id: ThemeChoice; label: string; hint: string; icon: ReactNode }[] = [
+  {
+    id: "auto",
+    label: "Auto",
+    hint: "Clair le jour, sombre le soir",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4" aria-hidden="true">
+        <circle cx="12" cy="12" r="8" />
+        <path d="M12 4a8 8 0 0 0 0 16Z" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    id: "light",
+    label: "Clair",
+    hint: "Toujours clair",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-4 w-4" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+      </svg>
+    ),
+  },
+  {
+    id: "dark",
+    label: "Sombre",
+    hint: "Toujours sombre",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
+        <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" />
+      </svg>
+    ),
+  },
+];
+
+/**
+ * Light or dark panel, for the signed-in person on this device. Auto (the default) follows the clock,
+ * like the public site: light by day, dark from sunset.
+ */
+function ThemePicker({ userId, compact = false }: { userId: string; compact?: boolean }) {
+  const [choice, setChoice] = useState<ThemeChoice>(() => getThemeChoice(userId));
+  const pick = (c: ThemeChoice) => {
+    setThemeChoice(userId, c);
+    setChoice(c);
+  };
+  if (compact) {
+    const i = THEME_CHOICES.findIndex((c) => c.id === choice);
+    const current = THEME_CHOICES[i]!;
+    const next = THEME_CHOICES[(i + 1) % THEME_CHOICES.length]!;
+    return (
+      <button
+        onClick={() => pick(next.id)}
+        aria-label={`Thème : ${current.label}. Passer à ${next.label}`}
+        title={`Thème : ${current.label} (${current.hint})`}
+        className="w-11 h-11 flex items-center justify-center rounded-xl text-ink/55 hover:bg-ink/5 hover:text-ink"
+      >
+        {current.icon}
+      </button>
+    );
+  }
+  return (
+    <div className="mt-3">
+      <div role="radiogroup" aria-label="Thème" className="grid grid-cols-3 gap-0.5 rounded-xl bg-ink/5 p-0.5">
+        {THEME_CHOICES.map((c) => (
+          <button
+            key={c.id}
+            role="radio"
+            aria-checked={choice === c.id}
+            title={c.hint}
+            onClick={() => pick(c.id)}
+            className={`flex items-center justify-center gap-1.5 rounded-[10px] py-1.5 text-[11px] font-bold transition-colors ${
+              choice === c.id ? "bg-white text-ink shadow-sm" : "text-ink/50 hover:text-ink"
+            }`}
+          >
+            {c.icon}
+            {c.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }

@@ -142,7 +142,7 @@ export function CartDrawer() {
           exit={{ opacity: 0, transition: { delay: 0.2 } }}
           data-lenis-prevent
         >
-          <div className="absolute inset-0 bg-ink/45 backdrop-blur-[2px]" onClick={close} />
+          <div className="absolute inset-0 bg-night/45 backdrop-blur-[2px]" onClick={close} />
           <motion.aside
             role="dialog"
             aria-modal="true"

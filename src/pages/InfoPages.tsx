@@ -374,15 +374,15 @@ export function CareersPage() {
                   <button
                     key={j.id}
                     onClick={() => setSelected(j.id)}
-                    className="group text-left rounded-3xl bg-cream p-6 md:p-8 flex flex-col hover:bg-red-600 hover:text-paper transition-colors"
+                    className="group text-left rounded-3xl bg-cream p-6 md:p-8 flex flex-col hover:bg-red-600 hover:text-snow transition-colors"
                   >
                     <span className="flex flex-wrap gap-2 text-xs font-bold">
-                      <span className="rounded-full bg-paper/70 px-3 py-1 text-ink">{j.area}</span>
-                      <span className="rounded-full bg-paper/70 px-3 py-1 text-ink">{j.schedule}</span>
+                      <span className="rounded-full bg-snow/70 px-3 py-1 text-ink">{j.area}</span>
+                      <span className="rounded-full bg-snow/70 px-3 py-1 text-ink">{j.schedule}</span>
                     </span>
                     <span className="mt-5 font-display font-extrabold text-2xl md:text-3xl">{j.title}</span>
                     {j.showSalary && j.salary && <span className="mt-1 text-sm font-semibold opacity-80">{j.salary}</span>}
-                    <span className="mt-3 text-sm text-ink/60 group-hover:text-paper/80 line-clamp-2">
+                    <span className="mt-3 text-sm text-ink/60 group-hover:text-snow/80 line-clamp-2">
                       {j.description.split("\n").filter((l) => l.trim() && !/^(Le poste|Responsabilités|Exigences|Ce qu'on offre)$/.test(l.trim()))[0]}
                     </span>
                     <span className="mt-6 text-sm font-bold">{t("jobs.apply")} →</span>

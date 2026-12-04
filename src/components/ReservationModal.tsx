@@ -120,7 +120,7 @@ export function ReservationModal() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-ink/60 backdrop-blur-sm p-0 sm:p-6"
+          className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-night/60 backdrop-blur-sm p-0 sm:p-6"
           onClick={() => setOpen(false)}
           data-lenis-prevent
         >
@@ -160,7 +160,7 @@ export function ReservationModal() {
                 </p>
                 <button
                   onClick={() => setOpen(false)}
-                  className="rounded-full bg-red-600 px-7 py-3.5 text-sm font-bold text-paper hover:bg-red-700"
+                  className="rounded-full bg-red-600 px-7 py-3.5 text-sm font-bold text-snow hover:bg-red-700"
                 >
                   {t("cart.done")}
                 </button>
@@ -288,7 +288,7 @@ export function ReservationModal() {
                           aria-pressed={time === s.time}
                           className={`rounded-xl py-2.5 text-sm font-bold tabular-nums transition-colors ${
                             time === s.time
-                              ? "bg-red-600 text-paper"
+                              ? "bg-red-600 text-snow"
                               : s.free
                                 ? "bg-paper border-2 border-ink/10 hover:border-red-600"
                                 : "bg-ink/5 text-ink/25 line-through cursor-not-allowed"
@@ -365,7 +365,7 @@ export function ReservationModal() {
                 <button
                   type="submit"
                   disabled={!time || !selectedFree || send.busy}
-                  className="rounded-full bg-red-600 px-7 py-4 text-sm font-bold text-paper hover:bg-red-700 disabled:opacity-50 transition-colors"
+                  className="rounded-full bg-red-600 px-7 py-4 text-sm font-bold text-snow hover:bg-red-700 disabled:opacity-50 transition-colors"
                 >
                   {send.busy ? t("form.sending") : t("book.submit")}
                   {!send.busy && time && ` · ${time.replace(":", " h ")}`}

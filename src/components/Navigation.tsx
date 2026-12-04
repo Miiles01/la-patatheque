@@ -164,7 +164,7 @@ export function Navigation() {
           <Link
             to="/"
             aria-label={t("nav.top")}
-            className={`pointer-events-auto block transition-colors duration-500 ${onDark ? "text-paper" : "text-red-600"}`}
+            className={`pointer-events-auto block transition-colors duration-500 ${onDark ? "text-snow" : "text-red-600"}`}
           >
             <LogoMark className="h-7 md:h-10" />
           </Link>
@@ -187,7 +187,7 @@ export function Navigation() {
             >
               <BagIcon />
               {cart.count > 0 && (
-                <span className="absolute top-0.5 right-0 min-w-[18px] h-[18px] rounded-full bg-red-600 px-1 text-[10px] font-bold leading-[18px] text-paper text-center">
+                <span className="absolute top-0.5 right-0 min-w-[18px] h-[18px] rounded-full bg-red-600 px-1 text-[10px] font-bold leading-[18px] text-snow text-center">
                   {cart.count}
                 </span>
               )}
@@ -195,7 +195,7 @@ export function Navigation() {
             )}
             <button
               onClick={() => commander("navbar")}
-              className="rounded-full bg-red-600 px-4 md:px-5 py-2.5 text-sm font-bold text-paper hover:bg-red-700 transition-colors"
+              className="rounded-full bg-red-600 px-4 md:px-5 py-2.5 text-sm font-bold text-snow hover:bg-red-700 transition-colors"
             >
               {canOrder ? t("nav.commander") : t("nav.menu")}
             </button>
@@ -304,7 +304,7 @@ function SideMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
       className="fixed inset-0 z-[70]"
       data-lenis-prevent
     >
-      <div className="sm-scrim absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} />
+      <div className="sm-scrim absolute inset-0 bg-night/40 backdrop-blur-[2px]" onClick={onClose} />
       <div className="sm-curtain absolute inset-y-0 right-0 w-full md:w-1/2 bg-red-700" />
 
       <div className="sm-panel absolute inset-y-0 right-0 w-full md:w-1/2 bg-cream overflow-y-auto">
@@ -336,7 +336,7 @@ function SideMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
           <div className="sm-item mt-8 flex flex-wrap gap-3">
             <button
               onClick={() => closeThen(() => commander("side-menu"))}
-              className="w-fit rounded-full bg-red-600 px-7 py-4 text-sm font-bold text-paper hover:bg-red-700 transition-colors"
+              className="w-fit rounded-full bg-red-600 px-7 py-4 text-sm font-bold text-snow hover:bg-red-700 transition-colors"
             >
               {ordering ? t("nav.commander") : t("nav.menu")}
             </button>

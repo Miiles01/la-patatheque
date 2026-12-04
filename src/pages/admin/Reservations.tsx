@@ -180,9 +180,9 @@ function Agenda() {
       <div className="pointer-events-none sticky bottom-6 z-30 mt-2 flex justify-center">
         <button
           onClick={() => setAdding(true)}
-          className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-red-600 py-3.5 pl-4 pr-5 text-sm font-bold text-paper shadow-lg shadow-red-600/25 hover:bg-red-700 transition-colors"
+          className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-red-600 py-3.5 pl-4 pr-5 text-sm font-bold text-snow shadow-lg shadow-red-600/25 hover:bg-red-700 transition-colors"
         >
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-paper/20 text-lg leading-none">+</span>
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-snow/20 text-lg leading-none">+</span>
           Ajouter une réservation
         </button>
       </div>
@@ -285,7 +285,7 @@ function PhoneBooking({ date: initialDate, onDone }: { date: string; onDone: () 
   }
 
   return (
-    <div className="fixed inset-0 z-[95] flex items-end sm:items-center justify-center bg-ink/50 sm:p-6" onClick={onDone} data-lenis-prevent>
+    <div className="fixed inset-0 z-[95] flex items-end sm:items-center justify-center bg-night/50 sm:p-6" onClick={onDone} data-lenis-prevent>
       <div
         role="dialog"
         aria-modal="true"
@@ -342,7 +342,7 @@ function PhoneBooking({ date: initialDate, onDone }: { date: string; onDone: () 
           <button
             type="submit"
             disabled={busy || !slots.length}
-            className="col-span-2 mt-1 rounded-full bg-red-600 px-5 py-3.5 text-sm font-bold text-paper hover:bg-red-700 disabled:opacity-60"
+            className="col-span-2 mt-1 rounded-full bg-red-600 px-5 py-3.5 text-sm font-bold text-snow hover:bg-red-700 disabled:opacity-60"
           >
             {busy ? "Réservation…" : slots.length ? "Réserver" : "Plus d'heure libre ce jour-là"}
           </button>
@@ -396,7 +396,7 @@ export function Tables() {
           onClick={() => setScreen("new")}
           className="flex min-h-[148px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ink/15 text-ink/50 transition-colors hover:border-red-600 hover:text-red-600"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-600 text-xl leading-none text-paper">+</span>
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-600 text-xl leading-none text-snow">+</span>
           <span className="text-sm font-bold">Ajouter une table</span>
         </button>
         {tables.map((t, i) => (
@@ -435,7 +435,7 @@ export function Tables() {
             }}
             aria-label={`Supprimer la table ${t.code}`}
             title="Supprimer"
-            className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink/40 opacity-0 ring-1 ring-ink/10 transition-all hover:bg-red-600 hover:text-paper hover:ring-red-600 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-60"
+            className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink/40 opacity-0 ring-1 ring-ink/10 transition-all hover:bg-red-600 hover:text-snow hover:ring-red-600 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-60"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4" aria-hidden="true">
               <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" strokeLinecap="round" strokeLinejoin="round" />
@@ -445,7 +445,7 @@ export function Tables() {
         ))}
       </div>
       {removed && (
-        <div role="status" className="fixed bottom-6 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-4 rounded-full bg-ink py-2.5 pl-5 pr-2.5 text-sm text-paper shadow-xl">
+        <div role="status" className="fixed bottom-6 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-4 rounded-full bg-bar py-2.5 pl-5 pr-2.5 text-sm text-snow shadow-xl">
           Table {removed.table.code} supprimée
           <button
             onClick={() => {
@@ -453,7 +453,7 @@ export function Tables() {
               tablesStore.set([...now.slice(0, removed.index), removed.table, ...now.slice(removed.index)]);
               setRemoved(null);
             }}
-            className="rounded-full bg-paper/15 px-4 py-1.5 font-bold hover:bg-paper/25"
+            className="rounded-full bg-snow/15 px-4 py-1.5 font-bold hover:bg-snow/25"
           >
             Annuler
           </button>
@@ -548,7 +548,7 @@ function TableForm({ tables, table, onDone }: { tables: DiningTable[]; table?: D
         </div>
 
         <div className="flex flex-wrap items-center gap-3 border-t border-ink/10 pt-5">
-          <button type="submit" disabled={!code || taken} className="rounded-full bg-red-600 px-8 py-3.5 text-sm font-bold text-paper hover:bg-red-700 disabled:opacity-40">
+          <button type="submit" disabled={!code || taken} className="rounded-full bg-red-600 px-8 py-3.5 text-sm font-bold text-snow hover:bg-red-700 disabled:opacity-40">
             OK
           </button>
           <button type="button" onClick={onDone} className="rounded-full px-5 py-3.5 text-sm font-bold text-ink/60 hover:bg-ink/5">
@@ -608,7 +608,7 @@ function KindPicker({ value, onChange }: { value: TableKind; onChange: (k: Table
           type="button"
           onClick={() => onChange(k)}
           aria-pressed={value === k}
-          className={`flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold ${value === k ? "bg-red-600 text-paper" : "bg-ink/5 text-ink/65 hover:bg-ink/10"}`}
+          className={`flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold ${value === k ? "bg-red-600 text-snow" : "bg-ink/5 text-ink/65 hover:bg-ink/10"}`}
         >
           <span className="[&_svg]:w-4 [&_svg]:h-4">{KIND_ICONS[k]}</span>
           {TABLE_KINDS[k].fr}

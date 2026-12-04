@@ -157,7 +157,7 @@ export function KitchenBoard<T extends BoardItem>({
                   onClick={onAdd}
                   className="flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ink/15 py-4 text-sm font-bold text-ink/50 hover:border-red-600 hover:text-red-600 transition-colors"
                 >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-red-600 text-lg leading-none text-paper">+</span>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-red-600 text-lg leading-none text-snow">+</span>
                   Nouvelle commande
                 </button>
               )}

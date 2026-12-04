@@ -55,7 +55,7 @@ export function OrderMenu() {
             aria-selected={c.id === categoryId}
             onClick={() => setCategoryId(c.id)}
             className={`shrink-0 rounded-full border px-5 py-2.5 text-sm font-semibold transition-colors ${
-              c.id === categoryId ? "border-red-600 bg-red-600 text-paper" : "border-ink/15 text-ink/70 hover:border-ink/40 hover:text-ink"
+              c.id === categoryId ? "border-red-600 bg-red-600 text-snow" : "border-ink/15 text-ink/70 hover:border-ink/40 hover:text-ink"
             }`}
           >
             {c.name}
@@ -84,7 +84,7 @@ export function OrderMenu() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
-            className="fixed z-[60] left-1/2 -translate-x-1/2 bottom-6 md:bottom-8 flex items-center gap-4 rounded-full bg-ink text-paper pl-5 pr-2 py-2 shadow-xl max-w-[92vw]"
+            className="fixed z-[60] left-1/2 -translate-x-1/2 bottom-6 md:bottom-8 flex items-center gap-4 rounded-full bg-bar text-snow pl-5 pr-2 py-2 shadow-xl max-w-[92vw]"
             role="status"
           >
             <span className="text-sm truncate">
@@ -124,7 +124,7 @@ function AddButton({ price, onClick, label, small }: { price: number; onClick: (
       aria-label={label}
       style={{ borderRadius: 999 }}
       className={`inline-flex items-center border font-semibold tabular-nums transition-colors duration-150 ${
-        active ? "border-red-600 bg-red-600 text-paper" : "border-ink/15 text-ink"
+        active ? "border-red-600 bg-red-600 text-snow" : "border-ink/15 text-ink"
       } ${small ? "h-9 px-3.5 text-sm" : "h-10 px-4"}`}
     >
       <motion.span layout="position" transition={SPRING}>

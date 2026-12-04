@@ -64,11 +64,11 @@ export function EssentialBanner({ done, text, onConfirm }: { done: boolean; text
   }
   return (
     <div className="mb-5 flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border border-red-600/25 bg-red-600/5 p-4">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-600 text-sm font-bold text-paper">!</span>
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-600 text-sm font-bold text-snow">!</span>
       <p className="flex-1 text-sm text-ink/80">
         <strong>Essentiel :</strong> {text}
       </p>
-      <button onClick={onConfirm} className="shrink-0 rounded-full bg-red-600 px-4 py-2 text-xs font-bold text-paper hover:bg-red-700">
+      <button onClick={onConfirm} className="shrink-0 rounded-full bg-red-600 px-4 py-2 text-xs font-bold text-snow hover:bg-red-700">
         C'est vérifié
       </button>
     </div>
@@ -94,7 +94,7 @@ export function ConfirmDialog({
   onCancel: () => void;
 }) {
   return (
-    <div className="fixed inset-0 z-[95] flex items-center justify-center bg-ink/50 p-5" onClick={onCancel} data-lenis-prevent>
+    <div className="fixed inset-0 z-[95] flex items-center justify-center bg-night/50 p-5" onClick={onCancel} data-lenis-prevent>
       <div
         role="alertdialog"
         aria-modal="true"
@@ -118,7 +118,7 @@ export function ConfirmDialog({
           <button
             onClick={onConfirm}
             disabled={busy}
-            className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-paper hover:bg-red-700 disabled:opacity-60"
+            className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-snow hover:bg-red-700 disabled:opacity-60"
           >
             {busy ? "Suppression…" : confirmLabel}
           </button>
@@ -232,7 +232,7 @@ export function ActivationButton({
         aria-pressed={on}
         aria-label={`${on ? "Désactiver" : "Activer"} ${what}`}
         className={`relative inline-flex items-center justify-center rounded-full border px-6 py-3 text-sm font-bold transition-colors duration-200 ${
-          on ? "border-red-600 bg-red-600 text-paper hover:bg-red-700" : "border-ink/15 bg-white text-ink/75 hover:border-ink/35 hover:text-ink"
+          on ? "border-red-600 bg-red-600 text-snow hover:bg-red-700" : "border-ink/15 bg-white text-ink/75 hover:border-ink/35 hover:text-ink"
         }`}
       >
         <svg

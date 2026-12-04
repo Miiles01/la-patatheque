@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Dark mode: the `dark` class on <html> (set from the time of day, see src/lib/theme.ts). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-display: "DM Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-body: "DM Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -17,6 +20,42 @@
   --color-stone: #7a6a5c;
   --color-orange: #e8752a;
   --color-orange-soft: #f3a05e;
+
+  /* Same in light and dark: text on red buttons and photos, scrims behind pop-ups. */
+  --color-snow: #fffaf3;
+  --color-night: #1a0f0a;
+  /* Cart bar, toasts, cookie banner. */
+  --color-bar: #2b1c14;
+}
+
+/* Dark mode. Paper and ink swap (background ↔ text), cards and cream go to warm browns;
+   the brand red stays on buttons, red words get a little lighter to read on the dark. */
+html.dark {
+  color-scheme: dark;
+  --color-paper: #140d0a;
+  --color-cream: #2a1e18;
+  --color-white: #1f1612;
+  --color-ink: #f7ede1;
+  --color-stone: #b3a394;
+  --color-bar: #34261e;
+}
+/* Switching theme: colours change at once, without every transition playing. */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+
+/* Green labels (paid, completed) read on the dark too. */
+html.dark .text-green-700,
+html.dark .text-green-800 {
+  color: #6fcf8f;
+}
+
+/* Red words on dark backgrounds (not on the light buttons that sit on red). */
+html.dark .text-red-600:not(.bg-snow),
+html.dark .text-red-700:not(.bg-snow) {
+  color: #f0624a;
 }
 
 html.lenis,

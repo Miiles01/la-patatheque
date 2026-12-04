@@ -219,7 +219,7 @@ function BestSellers() {
                   />
                 ) : (
                   // Photo coming from the restaurant; the dish name holds the spot meanwhile.
-                  <span className="absolute inset-0 flex items-center justify-center script text-paper/90 text-[clamp(1.8rem,4vw,3rem)] -rotate-6">
+                  <span className="absolute inset-0 flex items-center justify-center script text-snow/90 text-[clamp(1.8rem,4vw,3rem)] -rotate-6">
                     {b.word}
                   </span>
                 )}
@@ -231,7 +231,7 @@ function BestSellers() {
                     {size && <span className="ml-1.5 text-xs font-normal text-ink/55">{size}</span>}
                   </span>
                 )}
-                <h3 className="absolute left-5 right-5 bottom-5 md:left-7 md:right-7 md:bottom-7 font-display font-bold text-paper text-2xl md:text-3xl leading-tight">
+                <h3 className="absolute left-5 right-5 bottom-5 md:left-7 md:right-7 md:bottom-7 font-display font-bold text-snow text-2xl md:text-3xl leading-tight">
                   {name}
                 </h3>
               </a>
@@ -273,11 +273,11 @@ function Modes() {
               key={c.title}
               onClick={c.action}
               data-fade={i * 0.08}
-              className="group text-left rounded-2xl bg-paper p-7 md:p-9 flex flex-col min-h-[220px] hover:bg-red-600 hover:text-paper transition-colors duration-300"
+              className="group text-left rounded-2xl bg-paper p-7 md:p-9 flex flex-col min-h-[220px] hover:bg-red-600 hover:text-snow transition-colors duration-300"
             >
               <span className="alt text-2xl text-red-600 group-hover:text-orange-soft transition-colors">{c.icon}</span>
               <span className="font-display font-extrabold text-3xl mt-6">{t(c.title)}</span>
-              <span className="mt-2 text-ink/60 group-hover:text-paper/80 flex-1 transition-colors">{t(c.desc)}</span>
+              <span className="mt-2 text-ink/60 group-hover:text-snow/80 flex-1 transition-colors">{t(c.desc)}</span>
               <span className="mt-6 text-sm font-bold">{t("modes.go")} →</span>
             </button>
           ))}
@@ -328,7 +328,7 @@ function Specials() {
       />
       <div className="relative mx-auto max-w-5xl px-5 md:px-10 flex flex-col items-center text-center">
         <p data-fade className="script text-orange text-5xl md:text-6xl mb-4">{t("specials.kicker")}</p>
-        <h2 data-reveal className="font-display font-extrabold text-paper text-[clamp(2.6rem,6vw,5.5rem)] leading-[1.02] tracking-[-0.02em] mb-14">
+        <h2 data-reveal className="font-display font-extrabold text-snow text-[clamp(2.6rem,6vw,5.5rem)] leading-[1.02] tracking-[-0.02em] mb-14">
           {t("specials.title")} <span className="alt text-orange-soft">{t("specials.titleAlt")}</span> {t("specials.titleEnd")}
         </h2>
 
@@ -349,7 +349,7 @@ function Specials() {
         <button
           onClick={() => setShowAll((v) => !v)}
           aria-expanded={showAll}
-          className="mb-10 alt text-lg text-paper/85 underline underline-offset-4 decoration-1 hover:text-paper transition-colors py-2"
+          className="mb-10 alt text-lg text-snow/85 underline underline-offset-4 decoration-1 hover:text-snow transition-colors py-2"
         >
           {showAll ? t("specials.hide") : t("specials.all", { n: specials.length })}
         </button>
@@ -376,7 +376,7 @@ function Specials() {
                 ))}
               </ul>
               {specialsNote && (
-                <p className="mt-4 text-xs text-paper/65">
+                <p className="mt-4 text-xs text-snow/65">
                   {specialsNote}. {t("specials.rule")}
                 </p>
               )}

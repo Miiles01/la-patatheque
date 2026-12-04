@@ -74,7 +74,7 @@ export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
             : add({ ...item, price: value })
         }
         aria-label={`${t("order.add")} ${item.name}${item.size ? ` ${item.size}` : ""}`}
-        className={`rounded-full border border-ink/15 px-3 py-1 tabular-nums transition-colors hover:border-red-600 hover:bg-red-600 hover:text-paper active:scale-95 ${className || "font-semibold"}`}
+        className={`rounded-full border border-ink/15 px-3 py-1 tabular-nums transition-colors hover:border-red-600 hover:bg-red-600 hover:text-snow active:scale-95 ${className || "font-semibold"}`}
       >
         {formatPrice(value)}
       </button>
@@ -285,7 +285,7 @@ export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
             <button
               onClick={() => cart.setOpen(true)}
               aria-label={t("order.viewCart")}
-              className="pointer-events-auto flex max-w-full items-center gap-4 rounded-full bg-ink py-2 pl-5 pr-2 text-paper shadow-xl"
+              className="pointer-events-auto flex max-w-full items-center gap-4 rounded-full bg-bar py-2 pl-5 pr-2 text-snow shadow-xl"
             >
               <span className="min-w-0 truncate text-sm">
                 {toast ? (
@@ -298,10 +298,10 @@ export function MenuCarte({ orderable = false }: { orderable?: boolean }) {
                   t("cart.empty")
                 )}
               </span>
-              <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-red-600 text-paper">
+              <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-red-600 text-snow">
                 <BagIcon />
                 {cart.count > 0 && (
-                  <span className="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-paper px-1 text-[10px] font-bold leading-[18px] text-red-600">{cart.count}</span>
+                  <span className="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-snow px-1 text-[10px] font-bold leading-[18px] text-red-600">{cart.count}</span>
                 )}
               </span>
             </button>
@@ -342,9 +342,9 @@ function CardPhoto({ id, icon, className }: { id: string; icon: string; classNam
       </span>
     );
   return (
-    <span className={`relative grid place-items-center bg-[#7a0a10] text-paper/85 ${className}`}>
+    <span className={`relative grid place-items-center bg-[#7a0a10] text-snow/85 ${className}`}>
       <Icon id={icon} className="h-16 w-16 md:h-24 md:w-24" />
-      <span className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-dashed border-paper/50 px-3 py-1 text-[11px] font-semibold text-paper/80">
+      <span className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-dashed border-snow/50 px-3 py-1 text-[11px] font-semibold text-snow/80">
         {t("carte.photoSoon")}
       </span>
     </span>

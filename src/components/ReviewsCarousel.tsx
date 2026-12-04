@@ -175,7 +175,7 @@ function ReviewCard({
             draggable={false}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
           />
-          <span className="absolute inset-0 flex items-center justify-center bg-ink/0 text-paper opacity-0 transition group-hover:bg-ink/35 group-hover:opacity-100">
+          <span className="absolute inset-0 flex items-center justify-center bg-night/0 text-snow opacity-0 transition group-hover:bg-night/35 group-hover:opacity-100">
             <ZoomIcon />
           </span>
         </button>
@@ -212,7 +212,7 @@ function ExpandedReview({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
           onClick={onClose}
-          className="fixed inset-0 z-[85] flex items-center justify-center bg-ink/55 backdrop-blur-sm p-4 sm:p-8"
+          className="fixed inset-0 z-[85] flex items-center justify-center bg-night/55 backdrop-blur-sm p-4 sm:p-8"
           data-lenis-prevent
         >
           <motion.figure
@@ -270,7 +270,7 @@ function Reviewer({ review: t }: { review: Testimonial }) {
       {t.avatar ? (
         <img src={asset(t.avatar)} alt="" width={48} height={48} loading="lazy" draggable={false} className="w-12 h-12 shrink-0" />
       ) : (
-        <span className="w-12 h-12 shrink-0 rounded-full bg-red-600 text-paper flex items-center justify-center font-display font-bold">
+        <span className="w-12 h-12 shrink-0 rounded-full bg-red-600 text-snow flex items-center justify-center font-display font-bold">
           {t.name.charAt(0)}
         </span>
       )}
@@ -314,14 +314,14 @@ function PhotoLightbox({ photo, onClose }: { photo: Photo | null; onClose: () =>
           role="dialog"
           aria-modal="true"
           aria-label={photo.alt}
-          className="fixed inset-0 z-[95] flex items-center justify-center bg-ink/85 backdrop-blur-sm p-4 sm:p-10"
+          className="fixed inset-0 z-[95] flex items-center justify-center bg-night/85 backdrop-blur-sm p-4 sm:p-10"
           data-lenis-prevent
         >
           <button
             onClick={onClose}
             aria-label="Fermer la photo"
             autoFocus
-            className="absolute top-4 right-4 w-12 h-12 flex items-center justify-center rounded-full bg-paper/10 text-paper hover:bg-paper/20 transition-colors"
+            className="absolute top-4 right-4 w-12 h-12 flex items-center justify-center rounded-full bg-snow/10 text-snow hover:bg-snow/20 transition-colors"
           >
             <span className="absolute h-[1.5px] w-6 bg-current rotate-45" />
             <span className="absolute h-[1.5px] w-6 bg-current -rotate-45" />

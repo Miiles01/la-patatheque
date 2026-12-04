@@ -168,7 +168,7 @@ function PopupEditor({ saved }: { saved: PopupConfig }) {
           <button
             onClick={publish}
             disabled={!changed}
-            className="rounded-full bg-red-600 px-6 py-3 text-sm font-bold text-paper hover:bg-red-700 disabled:opacity-40 transition-colors"
+            className="rounded-full bg-red-600 px-6 py-3 text-sm font-bold text-snow hover:bg-red-700 disabled:opacity-40 transition-colors"
           >
             Publier
           </button>

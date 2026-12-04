@@ -92,7 +92,7 @@ export function PromosView({ orders, embedded = false }: { orders: Order[]; embe
           onClick={() => setScreen("new")}
           className="flex min-h-[190px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ink/15 text-ink/50 transition-colors hover:border-red-600 hover:text-red-600"
         >
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600 text-2xl leading-none text-paper">+</span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600 text-2xl leading-none text-snow">+</span>
           <span className="font-bold">Nouveau code</span>
         </button>
         {promos.map((p) => {
@@ -227,7 +227,7 @@ function PromoForm({ promos, promo, usage, onDone }: { promos: Promo[]; promo?: 
             </p>
           )}
           <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-ink/10 pt-5">
-            <button type="submit" className="rounded-full bg-red-600 px-8 py-3.5 text-sm font-bold text-paper hover:bg-red-700">
+            <button type="submit" className="rounded-full bg-red-600 px-8 py-3.5 text-sm font-bold text-snow hover:bg-red-700">
               {promo ? "OK" : "Créer le code"}
             </button>
             <button type="button" onClick={onDone} className="rounded-full px-5 py-3.5 text-sm font-bold text-ink/60 hover:bg-ink/5">

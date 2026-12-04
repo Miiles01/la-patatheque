@@ -6,9 +6,9 @@ export function Alt({ children, className = "text-red-600" }: { children: ReactN
 }
 
 export const btnPrimary =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-8 py-4 text-sm font-bold text-paper hover:bg-red-700 transition-colors disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-8 py-4 text-sm font-bold text-snow hover:bg-red-700 transition-colors disabled:opacity-60";
 export const btnLight =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-paper px-8 py-4 text-sm font-bold text-red-700 hover:bg-cream transition-colors";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-snow px-8 py-4 text-sm font-bold text-red-700 hover:bg-snow/90 transition-colors";
 export const btnOutline =
   "inline-flex items-center justify-center gap-2 rounded-full border border-ink/20 px-7 py-3.5 text-sm font-bold text-ink hover:border-red-600 hover:text-red-600 transition-colors";
 

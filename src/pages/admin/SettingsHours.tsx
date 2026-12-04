@@ -108,7 +108,7 @@ export function SettingsView({ onOpen }: { onOpen: (tab: AdminTab) => void }) {
             onClick={() => setSection(c.id)}
             className="group flex aspect-square w-full flex-col justify-between rounded-2xl border border-ink/10 bg-white p-5 text-left transition-colors hover:border-ink/30"
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600/[0.08] text-red-600 transition-colors group-hover:bg-red-600 group-hover:text-paper">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600/[0.08] text-red-600 transition-colors group-hover:bg-red-600 group-hover:text-snow">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-6 w-6" aria-hidden="true">
                 {SECTION_ICONS[c.id]}
               </svg>
@@ -218,7 +218,7 @@ function NavbarPreview() {
       <p className="mb-2 text-xs font-bold uppercase tracking-wider text-ink/45">Aperçu de la barre du site</p>
       <div className="overflow-hidden rounded-2xl border border-ink/10 bg-[#150102] p-3 md:p-4" aria-hidden="true">
         <div className="flex items-center justify-between gap-3">
-          <LogoMark className="h-7 text-paper md:h-8" />
+          <LogoMark className="h-7 text-snow md:h-8" />
           <div className="flex items-center gap-1.5 rounded-full bg-paper py-1.5 pl-3 pr-1.5 md:gap-2.5 md:pl-4">
             <span className="hidden text-xs font-semibold text-ink/70 sm:inline">{info.phoneDisplay}</span>
             <span className="text-[11px] font-bold tracking-wider text-ink/60">EN</span>
@@ -228,7 +228,7 @@ function NavbarPreview() {
                 <path d="M9 8V6a3 3 0 0 1 6 0v2" />
               </svg>
             )}
-            <span className="relative rounded-full bg-red-600 px-4 py-2 text-xs font-bold text-paper ring-4 ring-orange/60">{label}</span>
+            <span className="relative rounded-full bg-red-600 px-4 py-2 text-xs font-bold text-snow ring-4 ring-orange/60">{label}</span>
             <span className="flex h-8 w-8 flex-col items-center justify-center gap-1" aria-hidden="true">
               <span className="block h-[1.5px] w-4 bg-ink" />
               <span className="block h-[1.5px] w-4 bg-ink" />
@@ -308,7 +308,7 @@ function OrdersSection() {
               <button
                 type="submit"
                 disabled={!valid(url) || (!!urlEn.trim() && !valid(urlEn)) || (url.trim() === shop.externalUrl && urlEn.trim() === shop.externalUrlEn)}
-                className="rounded-full bg-red-600 px-6 py-3 text-sm font-bold text-paper hover:bg-red-700 disabled:opacity-40"
+                className="rounded-full bg-red-600 px-6 py-3 text-sm font-bold text-snow hover:bg-red-700 disabled:opacity-40"
               >
                 Enregistrer les liens
               </button>

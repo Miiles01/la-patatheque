@@ -40,7 +40,7 @@ function PhotoSlot({ item, category, onChange }: { item: MenuItem; category: str
         ) : null}
         <span
           className={`absolute inset-0 flex flex-col items-center justify-center text-[10px] font-bold ${
-            item.photo ? "bg-ink/40 text-paper opacity-0 group-hover:opacity-100" : "text-ink/50"
+            item.photo ? "bg-night/40 text-snow opacity-0 group-hover:opacity-100" : "text-ink/50"
           }`}
         >
           {busy ? "…" : (
@@ -179,7 +179,7 @@ export function MenuEditor() {
                         aria-label={ic.label}
                         aria-pressed={on}
                         className={`grid h-11 w-11 place-items-center rounded-xl border transition-colors ${
-                          on ? "border-red-600 bg-red-600 text-paper" : "border-ink/15 bg-white text-ink/70 hover:border-ink/40"
+                          on ? "border-red-600 bg-red-600 text-snow" : "border-ink/15 bg-white text-ink/70 hover:border-ink/40"
                         }`}
                       >
                         <MenuIcon id={ic.id} />
@@ -266,7 +266,7 @@ export function MenuEditor() {
               onClick={() =>
                 saveCategory(category.id, { items: [...category.items, { name: "Nouveau plat", prices: category.sizes.map(() => null) }] })
               }
-              className="self-start rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-paper hover:bg-red-700"
+              className="self-start rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-snow hover:bg-red-700"
             >
               + Ajouter un plat
             </button>

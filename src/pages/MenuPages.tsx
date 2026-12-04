@@ -51,7 +51,7 @@ export function MenuPage() {
     <>
       <section
         data-nav="dark"
-        className="relative isolate overflow-hidden bg-[#150102] text-paper min-h-[max(100svh,calc(129vw+22rem))] md:min-h-[max(100svh,calc(40vw+21rem))]"
+        className="relative isolate overflow-hidden bg-[#150102] text-snow min-h-[max(100svh,calc(129vw+22rem))] md:min-h-[max(100svh,calc(40vw+21rem))]"
       >
         {/* Photo sits at the bottom at its own proportions; its dark top melts into the section so the title stays on plain velvet. */}
         <div className="absolute inset-x-0 bottom-0 -z-10">
@@ -65,7 +65,7 @@ export function MenuPage() {
           <p data-fade data-intro className="script mb-4 text-5xl text-orange-soft md:text-6xl">
             {t("menu.kicker")}
           </p>
-          <h1 data-reveal data-intro className={`${headingXl.replace("text-ink", "text-paper")} mx-auto max-w-4xl`}>
+          <h1 data-reveal data-intro className={`${headingXl.replace("text-ink", "text-snow")} mx-auto max-w-4xl`}>
             {t("menu.title")} <Alt className="text-orange-soft">{t("menu.titleAlt")}</Alt>
           </h1>
         </div>
@@ -78,7 +78,7 @@ export function MenuPage() {
                   key={c.id}
                   onClick={() => choose(c.id)}
                   aria-pressed={how === c.id}
-                  className={`rounded-full px-4 py-2 text-xs font-bold whitespace-nowrap transition-colors md:px-6 md:py-2.5 md:text-sm ${how === c.id ? "bg-red-600 text-paper" : "text-paper/80 hover:text-paper"}`}
+                  className={`rounded-full px-4 py-2 text-xs font-bold whitespace-nowrap transition-colors md:px-6 md:py-2.5 md:text-sm ${how === c.id ? "bg-red-600 text-snow" : "text-snow/80 hover:text-snow"}`}
                 >
                   {c.title}
                 </button>
@@ -105,7 +105,7 @@ export function MenuPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-[89] flex flex-col items-center justify-center overflow-y-auto bg-red-700 px-5 py-12 text-center text-paper"
+            className="fixed inset-0 z-[89] flex flex-col items-center justify-center overflow-y-auto bg-red-700 px-5 py-12 text-center text-snow"
           >
             <p className="script text-orange-soft text-4xl md:text-6xl">{t("menu.kicker")}</p>
             <h2 className="mt-3 font-display text-[clamp(2rem,6vw,4rem)] font-extrabold leading-tight tracking-tight text-balance">{t("menu.popupTitle")}</h2>
@@ -114,10 +114,10 @@ export function MenuPage() {
                 <button
                   key={c.id}
                   onClick={() => choose(c.id)}
-                  className="flex h-40 w-72 max-w-full flex-col items-center justify-center rounded-3xl bg-paper px-4 text-ink transition-transform duration-300 hover:scale-[1.03] active:scale-[0.98] md:h-52 md:w-[22rem]"
+                  className="flex h-40 w-72 max-w-full flex-col items-center justify-center rounded-3xl bg-snow px-4 text-night transition-transform duration-300 hover:scale-[1.03] active:scale-[0.98] md:h-52 md:w-[22rem]"
                 >
                   <span className="script block whitespace-nowrap text-4xl text-red-600 md:text-[2.75rem]">{c.title}</span>
-                  <span className="mt-2 block text-sm text-ink/60 md:text-base">{c.sub}</span>
+                  <span className="mt-2 block text-sm text-night/60 md:text-base">{c.sub}</span>
                 </button>
               ))}
             </div>
@@ -177,7 +177,7 @@ export function OrderPage() {
               onClick={() => cart.setMode(m)}
               aria-pressed={cart.mode === m}
               className={`rounded-full px-6 py-3 text-sm font-bold transition-colors ${
-                cart.mode === m ? "bg-red-600 text-paper" : "text-ink/60 hover:text-ink"
+                cart.mode === m ? "bg-red-600 text-snow" : "text-ink/60 hover:text-ink"
               }`}
             >
               {m === "emporter" ? t("cart.emporter") : t("cart.livraison")}
@@ -260,7 +260,7 @@ export function CateringPage() {
   return (
     <>
       <PageHero kicker={t("catering.kicker")} title={t("catering.title")} alt={t("catering.titleAlt")} intro={t("catering.intro")}>
-        <p data-fade="0.3" data-intro className="mt-8 inline-block rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-paper">
+        <p data-fade="0.3" data-intro className="mt-8 inline-block rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-snow">
           {t("catering.badge")}
         </p>
       </PageHero>
@@ -269,7 +269,7 @@ export function CateringPage() {
         <div className="mx-auto max-w-7xl px-5 md:px-10 grid lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-16 items-start">
           <div data-fade className="relative overflow-hidden rounded-3xl bg-red-700 aspect-[4/5] hidden lg:block">
             <img src={asset("/images/story-pizza.webp")} alt="" className="h-full w-full object-cover opacity-60 mix-blend-multiply" />
-            <p className="absolute bottom-8 left-8 right-8 script text-paper text-6xl leading-none">2027</p>
+            <p className="absolute bottom-8 left-8 right-8 script text-snow text-6xl leading-none">2027</p>
           </div>
 
           <div data-fade className="rounded-3xl bg-cream p-6 md:p-10">

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>La Patathèque · Système de design · Mode sombre</title>
+<!-- Local preview only (npm run dev → /design-system.html). Not part of the build. -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..900&family=Fraunces:ital,opsz,wght,SOFT,WONK@1,9..144,400,100,1&family=Lobster&display=swap" rel="stylesheet" />
+<style>
+  /* ── Tokens. Light = what the site uses today. Dark = the proposal. ── */
+  .light {
+    --bg: #fffaf3;          /* paper */
+    --surface: #ffffff;     /* cards */
+    --surface-2: #fbf3e6;   /* cream */
+    --fg: #2b1c14;          /* ink */
+    --fg-rgb: 43 28 20;
+    --brand: #d92c1f;       /* buttons, badges */
+    --brand-hover: #a11f1a;
+    --brand-text: #d92c1f;  /* red words, dish names */
+    --on-brand: #fffaf3;
+    --accent: #e8752a;
+    --accent-soft: #f3a05e;
+    --bar: #2b1c14;         /* cart bar, toasts */
+    --on-bar: #fffaf3;
+    --footer: #a11f1a;
+    --photo: #7a0a10;       /* behind dish photos */
+    --shadow: 0 1px 0 rgb(0 0 0 / 0);
+  }
+  .dark {
+    --bg: #140d0a;
+    --surface: #1f1612;
+    --surface-2: #2a1e18;
+    --fg: #f7ede1;
+    --fg-rgb: 247 237 225;
+    --brand: #d92c1f;
+    --brand-hover: #e8442f;
+    --brand-text: #f0624a;  /* brighter red so it reads on dark */
+    --on-brand: #fffaf3;
+    --accent: #e8752a;
+    --accent-soft: #f3a05e;
+    --bar: #34261e;
+    --on-bar: #f7ede1;
+    --footer: #6a030a;      /* deep velvet instead of bright red */
+    --photo: #7a0a10;
+    --shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset;
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: "DM Sans", Helvetica, Arial, sans-serif; background: #e9e1d6; color: #2b1c14; -webkit-font-smoothing: antialiased; }
+  .script { font-family: "Lobster", cursive; line-height: .9; }
+  .alt { font-family: "Fraunces", Georgia, serif; font-style: italic; font-weight: 400; font-variation-settings: "SOFT" 100, "WONK" 1; }
+
+  header.top { padding: 40px 32px 24px; max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+  header.top h1 { font-size: 34px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+  header.top p { color: #2b1c14a6; margin-top: 6px; font-size: 15px; }
+  .seg { display: inline-flex; background: #2b1c140f; border-radius: 999px; padding: 4px; }
+  .seg button { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 999px; color: #2b1c14a6; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #2b1c14; color: #fffaf3; }
+
+  main { max-width: 1280px; margin: 0 auto; padding: 0 32px 80px; }
+  section.row { margin-top: 28px; }
+  section.row > h2 { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #2b1c1499; margin: 0 0 10px 4px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  body.only-light .pair, body.only-dark .pair { grid-template-columns: 1fr; }
+  body.only-light .dark, body.only-dark .light { display: none; }
+
+  .panel { background: var(--bg); color: var(--fg); border-radius: 20px; padding: 24px; position: relative; overflow: hidden; }
+  .panel > .tag { position: absolute; top: 12px; right: 14px; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--fg-rgb) / .4); }
+
+  /* Colours */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+  .sw { border-radius: 14px; overflow: hidden; border: 1px solid rgb(var(--fg-rgb) / .1); background: var(--surface); }
+  .sw i { display: block; height: 52px; }
+  .sw b { display: block; font-size: 12px; padding: 8px 10px 0; }
+  .sw code { display: block; font-size: 11px; padding: 2px 10px 9px; color: rgb(var(--fg-rgb) / .55); font-family: ui-monospace, Menlo, monospace; }
+
+  /* Type */
+  .kicker { color: var(--brand-text); font-size: 34px; }
+  .h1 { font-weight: 800; font-size: 44px; letter-spacing: -.025em; line-height: 1.02; margin-top: 6px; }
+  .h2 { font-weight: 800; font-size: 28px; letter-spacing: -.02em; line-height: 1.05; margin-top: 18px; }
+  .em { color: var(--brand-text); }
+  .body { margin-top: 14px; font-size: 16px; line-height: 1.55; color: rgb(var(--fg-rgb) / .75); max-width: 46ch; }
+  .small { margin-top: 8px; font-size: 13px; color: rgb(var(--fg-rgb) / .5); }
+
+  /* Buttons */
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; padding: 14px 26px; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+  .btn.primary { background: var(--brand); color: var(--on-brand); }
+  .btn.primary:hover { background: var(--brand-hover); }
+  .btn.outline { background: none; color: var(--fg); border: 1px solid rgb(var(--fg-rgb) / .2); padding: 13px 24px; }
+  .btn.outline:hover { border-color: var(--brand-text); color: var(--brand-text); }
+  .btn.soft { background: rgb(var(--fg-rgb) / .06); color: rgb(var(--fg-rgb) / .75); padding: 10px 18px; font-size: 13px; }
+  .pills { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgb(var(--fg-rgb) / .06); }
+  .pills span { font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 999px; color: rgb(var(--fg-rgb) / .6); }
+  .pills span.on { background: var(--brand); color: var(--on-brand); }
+  .icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 999px; color: var(--fg); background: rgb(var(--fg-rgb) / .06); }
+
+  /* Fields */
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label.f { display: block; font-size: 13px; font-weight: 700; }
+  label.f input, label.f select { display: block; width: 100%; margin-top: 6px; font: inherit; font-size: 15px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgb(var(--fg-rgb) / .15); background: var(--surface); color: var(--fg); outline: none; }
+  label.f input:focus { border-color: var(--brand-text); }
+  label.f input::placeholder { color: rgb(var(--fg-rgb) / .35); }
+  .check { display: flex; gap: 10px; align-items: start; margin-top: 14px; font-size: 13px; color: rgb(var(--fg-rgb) / .65); }
+  .check i { width: 18px; height: 18px; border-radius: 5px; background: var(--brand); flex: none; display: grid; place-items: center; color: var(--on-brand); font-style: normal; font-size: 12px; }
+
+  /* Menu cards */
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card img { width: 100%; aspect-ratio: 1792 / 2400; object-fit: cover; border-radius: 18px; display: block; background: var(--photo); }
+  .card b { display: block; font-size: 18px; font-weight: 800; margin-top: 10px; line-height: 1.15; }
+  .card small { display: block; font-size: 12px; color: rgb(var(--fg-rgb) / .55); margin-top: 4px; }
+
+  /* Dish list */
+  .list { background: var(--surface); border-radius: 18px; padding: 0 18px; box-shadow: var(--shadow); }
+  .dish { padding: 14px 0; border-bottom: 1px solid rgb(var(--fg-rgb) / .1); }
+  .dish:last-child { border: 0; }
+  .dish .t { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .dish .n { color: var(--brand-text); font-weight: 700; }
+  .dish p { font-size: 13px; color: rgb(var(--fg-rgb) / .55); margin-top: 2px; }
+  .price { border: 1px solid rgb(var(--fg-rgb) / .15); border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sizes { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 8px; font-size: 13px; color: rgb(var(--fg-rgb) / .6); }
+  .sizes b { color: var(--fg); }
+
+  /* Nav, bar, modal, footer */
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); border: 1px solid rgb(var(--fg-rgb) / .06); }
+  .nav .logo { height: 26px; color: var(--brand-text); display: block; }
+  .nav .logo svg { height: 100%; width: auto; display: block; }
+  .nav .r { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+  .nav .r .btn { padding: 10px 18px; font-size: 13px; }
+  .bar { display: inline-flex; align-items: center; gap: 14px; background: var(--bar); color: var(--on-bar); border-radius: 999px; padding: 6px 6px 6px 18px; font-size: 14px; margin-top: 14px; }
+  .bar span.bag { width: 38px; height: 38px; border-radius: 999px; background: var(--brand); color: var(--on-brand); display: grid; place-items: center; font-weight: 800; }
+  .modal { background: var(--surface); border-radius: 22px; padding: 20px; max-width: 320px; border: 1px solid rgb(var(--fg-rgb) / .06); }
+  .modal .k { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: rgb(var(--fg-rgb) / .45); }
+  .modal h3 { font-size: 20px; font-weight: 800; margin-top: 4px; }
+  .modal .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .modal .grid span { border: 1px solid rgb(var(--fg-rgb) / .15); border-radius: 12px; padding: 11px 12px; font-size: 13px; font-weight: 700; }
+  .modal .grid span.on { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+  .footer { background: var(--footer); color: #fffaf3; border-radius: 18px; padding: 22px; margin-top: 14px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .footer .logo { height: 34px; color: #fffaf3; }
+  .footer .logo svg { height: 100%; width: auto; }
+  .footer p { font-size: 13px; opacity: .8; line-height: 1.5; }
+  .footer .alt { font-size: 18px; opacity: 1; }
+  .hero { position: relative; border-radius: 18px; overflow: hidden; }
+  .hero img { display: block; width: 100%; height: 220px; object-fit: cover; object-position: center 70%; }
+  .hero div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: start; padding-top: 22px; background: linear-gradient(#150102 0%, #15010200 55%); color: #fffaf3; text-align: center; }
+  .hero .script { color: var(--accent-soft); font-size: 28px; }
+  .hero b { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin-top: 4px; }
+
+  .notes { margin-top: 36px; background: #fffaf3; border-radius: 20px; padding: 24px 28px; font-size: 15px; line-height: 1.6; }
+  .notes h2 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+  .notes li { margin-left: 18px; }
+  @media (max-width: 860px) { .pair { grid-template-columns: 1fr; } .fields { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Système de design · <span class="alt" style="color:#d92c1f">mode sombre</span></h1>
+    <p>Chaque élément du site, en mode clair (aujourd'hui) et en mode sombre (proposition).</p>
+  </div>
+  <div class="seg" role="group" aria-label="Affichage">
+    <button aria-pressed="true" data-show="both">Les deux</button>
+    <button aria-pressed="false" data-show="light">Clair</button>
+    <button aria-pressed="false" data-show="dark">Sombre</button>
+  </div>
+</header>
+
+<main id="rows"></main>
+
+<main>
+  <div class="notes">
+    <h2>Comment ça marcherait</h2>
+    <ul>
+      <li><b>Automatique :</b> le site suit le réglage du téléphone ou de l'ordinateur (clair ou sombre).</li>
+      <li><b>Bouton lune / soleil</b> dans le menu pour changer à la main ; le choix est gardé sur l'appareil.</li>
+      <li><b>Le rouge de la marque ne change pas</b> sur les boutons. Seul le texte rouge devient un peu plus clair pour rester lisible sur le fond sombre.</li>
+      <li><b>Pied de page</b> en rouge velours foncé au lieu du rouge vif ; les photos et le héros du menu restent pareils.</li>
+      <li><b>Panneau d'administration</b> : reste en mode clair pour l'instant (à faire après, si vous voulez).</li>
+    </ul>
+  </div>
+</main>
+
+<template id="row-template"></template>
+
+<script type="module">
+  const logo = await fetch("/src/assets/logo-patatheque.svg").then((r) => r.text()).catch(() => "");
+
+  const tokens = [
+    ["Fond", "--bg"], ["Carte", "--surface"], ["Crème", "--surface-2"], ["Texte", "--fg"],
+    ["Rouge bouton", "--brand"], ["Rouge texte", "--brand-text"], ["Orange", "--accent-soft"],
+    ["Barre panier", "--bar"], ["Pied de page", "--footer"],
+  ];
+
+  const rows = {
+    "Couleurs": (t) => `<div class="swatches">${tokens.map(([n, v]) => `<div class="sw"><i style="background:var(${v})"></i><b>${n}</b><code data-var="${v}"></code></div>`).join("")}</div>`,
+    "Typographie": () => `
+      <p class="script kicker">Le menu</p>
+      <p class="h1">Tout ce qu'on <span class="alt em">prépare</span></p>
+      <p class="h2">On mange quoi<br><span class="alt em">aujourd'hui ?</span></p>
+      <p class="body">Pizza, poutine et sous-marins à Pointe-aux-Trembles depuis 45 ans. Sauce faite maison avec basilic frais et huile d'olive.</p>
+      <p class="small">Prix pour emporter. Taxes en sus.</p>`,
+    "Boutons et contrôles": () => `
+      <div class="btns">
+        <button class="btn primary">Réserver une table</button>
+        <button class="btn outline">Itinéraire</button>
+        <button class="btn soft">‹ Tout le menu</button>
+      </div>
+      <div class="btns" style="margin-top:14px">
+        <span class="pills"><span class="on">Sur place</span><span>Pour emporter</span></span>
+        <span class="icon" title="Mode sombre">☾</span>
+        <span class="icon" title="Mode clair">☀</span>
+      </div>`,
+    "Champs de formulaire": () => `
+      <div class="fields">
+        <label class="f">Nom complet<input placeholder="Marie Tremblay"></label>
+        <label class="f">Téléphone<input placeholder="(514) 555-0123"></label>
+        <label class="f">Personnes<select><option>2 personnes</option></select></label>
+        <label class="f">Courriel<input value="marie@exemple.ca"></label>
+      </div>
+      <p class="check"><i>✓</i>J'accepte de recevoir des offres par courriel et par texto (SMS).</p>`,
+    "Navigation": () => `
+      <div class="nav"><span class="logo">${logo}</span><span class="r">(514) 642-2557 <button class="btn primary">Commander</button></span></div>
+      <div class="bar">2 plats · <b>34,90 $</b><span class="bag">2</span></div>`,
+    "Cartes du menu": () => `
+      <div class="cards">
+        <div class="card"><img src="/menu/notre-delicieuse-pizza.webp" alt=""><b>Notre délicieuse pizza</b><small>Fromage, Piments verts, Champignons…</small></div>
+        <div class="card"><img src="/menu/sous-marins.webp" alt=""><b>Sous-marins</b><small>Steak et pepperoni, Steak et capicollo…</small></div>
+      </div>`,
+    "Liste des plats": () => `
+      <div class="list">
+        <div class="dish"><div class="t"><span class="n">Le Super (tout garni)</span></div><p>Steak, pepperoni, piments et champignons</p>
+          <div class="sizes"><span><b>7"</b> <span class="price">10,75 $</span></span><span><b>14"</b> <span class="price">21,50 $</span></span></div></div>
+        <div class="dish"><div class="t"><span class="n">Liqueur en canette</span><span class="price">2,50 $</span></div><p>Au choix : Pepsi, 7up, Root beer…</p></div>
+      </div>`,
+    "Fenêtre et choix": () => `
+      <div class="modal"><p class="k">Choisissez</p><h3>Liqueur en canette</h3>
+        <div class="grid"><span>Pepsi</span><span class="on">Ginger ale</span><span>7up</span><span>Thé glacé</span></div></div>`,
+    "Héros et pied de page": () => `
+      <div class="hero"><img src="/images/menu-hero.webp" alt=""><div><span class="script">Le menu</span><b>Tout ce qu'on prépare</b></div></div>
+      <div class="footer"><span class="logo">${logo}</span><p><span class="alt">Contact</span><br>(514) 642-2557<br>13640 Rue Sherbrooke Est</p></div>`,
+  };
+
+  const main = document.getElementById("rows");
+  for (const [title, render] of Object.entries(rows)) {
+    const s = document.createElement("section");
+    s.className = "row";
+    s.innerHTML = `<h2>${title}</h2><div class="pair">${["light", "dark"].map((m) => `<div class="panel ${m}"><span class="tag">${m === "light" ? "Clair" : "Sombre"}</span>${render(m)}</div>`).join("")}</div>`;
+    main.append(s);
+  }
+  // Hex value under each swatch, read from the panel it sits in.
+  document.querySelectorAll("code[data-var]").forEach((c) => {
+    c.textContent = getComputedStyle(c).getPropertyValue(c.dataset.var).trim();
+  });
+
+  document.querySelectorAll(".seg button").forEach((b) =>
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      document.body.className = b.dataset.show === "both" ? "" : `only-${b.dataset.show}`;
+    }),
+  );
+</script>
+</body>
+</html>

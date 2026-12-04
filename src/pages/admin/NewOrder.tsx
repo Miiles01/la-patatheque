@@ -319,7 +319,7 @@ export function NewOrderDialog({
   const labels: Record<Step, string> = { table: mode === "surplace" ? "Table" : "Client", server: "Serveur·euse", items: "Commande" };
 
   return (
-    <div className="fixed inset-0 z-[95] flex items-stretch md:items-center justify-center bg-ink/50 md:p-6" data-lenis-prevent>
+    <div className="fixed inset-0 z-[95] flex items-stretch md:items-center justify-center bg-night/50 md:p-6" data-lenis-prevent>
       {choicePicker}
       <div role="dialog" aria-modal="true" aria-labelledby="new-order-title" className="flex h-full w-full flex-col bg-white text-ink md:h-[92vh] md:max-w-6xl md:rounded-3xl md:overflow-hidden">
         <header className="flex justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-ink/10 px-4 py-3.5 md:px-6">
@@ -386,7 +386,7 @@ export function NewOrderDialog({
                     <>
                       <p className="mt-6 font-display text-2xl font-bold">Quelle table ?</p>
                       <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row sm:items-stretch">
-                        <div className="flex h-56 w-64 flex-col sm:h-auto items-center justify-center rounded-3xl border border-ink/10 bg-[#fbfafa]">
+                        <div className="flex h-56 w-64 flex-col sm:h-auto items-center justify-center rounded-3xl border border-ink/10 bg-[#fbfafa] dark:bg-white">
                           <span className="text-[11px] font-bold uppercase tracking-wider text-ink/45">Table</span>
                           <span aria-live="polite" className={`font-display font-extrabold leading-none tabular-nums ${table ? "text-[8.5rem] text-red-600" : "text-7xl text-ink/15"}`}>
                             {table || "—"}
@@ -404,7 +404,7 @@ export function NewOrderDialog({
                                 onClick={() => confirmFirst()}
                                 disabled={!table}
                                 aria-label="Valider la table"
-                                className="flex items-center justify-center rounded-xl bg-red-600 py-3 text-paper shadow-md shadow-red-600/20 transition hover:bg-red-700 active:scale-95 disabled:bg-ink/10 disabled:text-ink/30 disabled:shadow-none"
+                                className="flex items-center justify-center rounded-xl bg-red-600 py-3 text-snow shadow-md shadow-red-600/20 transition hover:bg-red-700 active:scale-95 disabled:bg-ink/10 disabled:text-ink/30 disabled:shadow-none"
                               >
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" className="h-6 w-6" aria-hidden="true">
                                   <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -438,7 +438,7 @@ export function NewOrderDialog({
                       <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nom du client" aria-label="Nom du client" autoComplete="off" autoFocus className={inputCls} />
                       <input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" placeholder="Téléphone (facultatif)" aria-label="Téléphone" autoComplete="off" className={inputCls} />
                       <input value={when} onChange={(e) => setWhen(e.target.value)} placeholder="Heure (dès que possible)" aria-label="Heure de cueillette" className={inputCls} />
-                      <button type="submit" className="mt-3 self-center rounded-full bg-red-600 px-10 py-3.5 text-sm font-bold text-paper shadow-lg shadow-red-600/20 hover:bg-red-700">
+                      <button type="submit" className="mt-3 self-center rounded-full bg-red-600 px-10 py-3.5 text-sm font-bold text-snow shadow-lg shadow-red-600/20 hover:bg-red-700">
                         Continuer
                       </button>
                     </form>
@@ -483,7 +483,7 @@ export function NewOrderDialog({
                           </p>
                           <div className="mt-5 flex flex-col gap-2">
                             {onOpenOrder && (
-                              <button onClick={() => onOpenOrder(clash.id)} className="rounded-full bg-red-600 py-3 text-sm font-bold text-paper hover:bg-red-700">
+                              <button onClick={() => onOpenOrder(clash.id)} className="rounded-full bg-red-600 py-3 text-sm font-bold text-snow hover:bg-red-700">
                                 Ouvrir sa commande
                               </button>
                             )}
@@ -541,7 +541,7 @@ export function NewOrderDialog({
                               go("items");
                             }}
                             aria-pressed={on}
-                            className={`border font-bold transition-colors active:scale-[0.98] ${on ? "border-red-600 bg-red-600 text-paper" : "border-ink/12 bg-white hover:border-ink/40"} ${
+                            className={`border font-bold transition-colors active:scale-[0.98] ${on ? "border-red-600 bg-red-600 text-snow" : "border-ink/12 bg-white hover:border-ink/40"} ${
                               size === "lg"
                                 ? "flex w-40 flex-col items-center gap-3 rounded-2xl px-4 py-6"
                                 : size === "md"
@@ -603,7 +603,7 @@ export function NewOrderDialog({
                             key={c.id}
                             onClick={() => setCategory(c.id)}
                             className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-bold transition-colors ${
-                              category === c.id ? "bg-red-600 text-paper" : "bg-ink/5 text-ink/65 hover:bg-ink/10"
+                              category === c.id ? "bg-red-600 text-snow" : "bg-ink/5 text-ink/65 hover:bg-ink/10"
                             }`}
                           >
                             {c.name}
@@ -666,7 +666,7 @@ export function NewOrderDialog({
                                           <button
                                             key={o.size ?? o.price}
                                             onClick={() => pick(o)}
-                                            className="flex flex-col items-start rounded-xl border border-ink/15 px-3 py-2.5 text-left hover:border-red-600 hover:bg-red-600 hover:text-paper transition-colors"
+                                            className="flex flex-col items-start rounded-xl border border-ink/15 px-3 py-2.5 text-left hover:border-red-600 hover:bg-red-600 hover:text-snow transition-colors"
                                           >
                                             {/* The size is what staff look for; the price comes second. */}
                                             {o.size && <span className="text-base font-bold leading-tight">{o.size}</span>}
@@ -689,7 +689,7 @@ export function NewOrderDialog({
 
 
                   {/* Ticket */}
-                  <section className={`relative min-h-0 flex-col bg-[#f3f1ee] lg:flex lg:shrink-0 ${full ? "lg:w-full" : "lg:w-1/2"} ${view === "order" ? "flex flex-1" : "hidden"}`}>
+                  <section className={`relative min-h-0 flex-col bg-[#f3f1ee] dark:bg-cream lg:flex lg:shrink-0 ${full ? "lg:w-full" : "lg:w-1/2"} ${view === "order" ? "flex flex-1" : "hidden"}`}>
                     <div
                       className={`min-h-0 flex-1 overflow-y-auto px-4 py-6 md:px-8 lg:pb-28 ${
                         showRounds ? "lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-8" : ""
@@ -793,7 +793,7 @@ export function NewOrderDialog({
                     </div>
 
                     {/* The button floats over the ticket; what scrolls behind it fades into the background. */}
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden lg:flex flex-col items-center bg-linear-to-b from-[#f3f1ee]/0 to-[#f3f1ee] to-55% px-6 pb-5 pt-12">
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden lg:flex flex-col items-center bg-linear-to-b from-[#f3f1ee]/0 to-[#f3f1ee] dark:from-cream/0 dark:to-cream to-55% px-6 pb-5 pt-12">
                       <SendBar error={error} state={sendState} expanded={full} onExpand={() => setFull((v) => !v)} onPrint={order ? () => printOrder(order) : undefined} printed={!!order?.printedAt} />
                     </div>
                   </section>
@@ -879,7 +879,7 @@ function NewRounds({ order, rounds, focus, kitchen }: { order: Stored<Order>; ro
       <h3 id="new-rounds-title" className="flex items-center gap-2 font-display text-xl font-bold">
         Commandes de la {order.mode === "surplace" ? `table ${order.table}` : "commande"}
         {kitchen && waiting > 0 && (
-          <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-paper">
+          <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-snow">
             {waiting} nouvelle{waiting > 1 ? "s" : ""}
           </span>
         )}
@@ -899,7 +899,7 @@ function NewRounds({ order, rounds, focus, kitchen }: { order: Stored<Order>; ro
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   {kitchen && r.status === "nouvelle" && (
-                    <span className="mb-1.5 inline-block rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-paper">Nouvelle</span>
+                    <span className="mb-1.5 inline-block rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-snow">Nouvelle</span>
                   )}
                   <p className="font-bold">{r.n === 0 ? "1re commande" : `Ajout n° ${r.n}`}</p>
                   <p className="mt-0.5 text-xs text-ink/45 tabular-nums">
@@ -916,7 +916,7 @@ function NewRounds({ order, rounds, focus, kitchen }: { order: Stored<Order>; ro
                       En préparation
                     </span>
                   ) : (
-                    <span className="shrink-0 rounded-full bg-green-700 px-3.5 py-1.5 text-sm font-bold text-paper">✓ Prête à servir</span>
+                    <span className="shrink-0 rounded-full bg-green-700 px-3.5 py-1.5 text-sm font-bold text-snow">✓ Prête à servir</span>
                   )
                 ) : r.status === "nouvelle" ? (
                   <button
@@ -924,7 +924,7 @@ function NewRounds({ order, rounds, focus, kitchen }: { order: Stored<Order>; ro
                       setStarted((m) => ({ ...m, [r.key]: Date.now() }));
                       updateRound(order, r.n, { status: "preparation" });
                     }}
-                    className="shrink-0 rounded-full bg-red-600 px-4 py-2.5 text-sm font-bold text-paper shadow-md shadow-red-600/20 transition-colors hover:bg-red-700"
+                    className="shrink-0 rounded-full bg-red-600 px-4 py-2.5 text-sm font-bold text-snow shadow-md shadow-red-600/20 transition-colors hover:bg-red-700"
                   >
                     Commencer à préparer
                   </button>
@@ -937,7 +937,7 @@ function NewRounds({ order, rounds, focus, kitchen }: { order: Stored<Order>; ro
                   ) : (
                     <button
                       onClick={() => updateRound(order, r.n, { status: "terminee" })}
-                      className="shrink-0 rounded-full bg-green-700 px-5 py-2.5 text-sm font-bold text-paper shadow-md shadow-green-700/20 transition-colors hover:bg-green-800"
+                      className="shrink-0 rounded-full bg-green-700 px-5 py-2.5 text-sm font-bold text-snow shadow-md shadow-green-700/20 transition-colors hover:bg-green-800"
                     >
                       Terminer
                     </button>
@@ -1026,8 +1026,8 @@ function Ticket({
       </div>
       {/* The torn-off line, with a notch on each side. */}
       <div className="relative h-5" aria-hidden="true">
-        <span className="absolute -left-2.5 top-0 h-5 w-5 rounded-full bg-[#f3f1ee]" />
-        <span className="absolute -right-2.5 top-0 h-5 w-5 rounded-full bg-[#f3f1ee]" />
+        <span className="absolute -left-2.5 top-0 h-5 w-5 rounded-full bg-[#f3f1ee] dark:bg-cream" />
+        <span className="absolute -right-2.5 top-0 h-5 w-5 rounded-full bg-[#f3f1ee] dark:bg-cream" />
         <span className="absolute inset-x-5 top-1/2 border-t-2 border-dashed border-ink/10" />
       </div>
       <div className="px-6 pt-3 pb-6">{children}</div>
@@ -1074,7 +1074,7 @@ function SendBar({
             aria-label={expanded ? "Ajouter des plats" : "Agrandir le ticket"}
             title={expanded ? "Ajouter des plats" : "Agrandir"}
             className={`flex h-12 w-12 items-center justify-center rounded-full transition-colors ${
-              expanded ? "bg-red-600 text-paper shadow-lg shadow-red-600/25 hover:bg-red-700" : "bg-white text-ink/70 ring-1 ring-ink/10 hover:bg-ink hover:text-paper"
+              expanded ? "bg-red-600 text-snow shadow-lg shadow-red-600/25 hover:bg-red-700" : "bg-white text-ink/70 ring-1 ring-ink/10 hover:bg-ink hover:text-snow"
             }`}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={expanded ? 2.4 : 1.9} className="h-5 w-5" aria-hidden="true">

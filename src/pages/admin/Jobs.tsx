@@ -91,7 +91,7 @@ export function JobsView({ applications }: { applications: Row[] }) {
                 />
                 <button
                   onClick={() => saveJob({ ...job, status: job.status === "published" ? "closed" : "published" })}
-                  className={`rounded-full px-4 py-2 text-sm font-bold ${job.status === "published" ? "bg-ink/5 text-ink/70" : "bg-red-600 text-paper"}`}
+                  className={`rounded-full px-4 py-2 text-sm font-bold ${job.status === "published" ? "bg-ink/5 text-ink/70" : "bg-red-600 text-snow"}`}
                 >
                   {job.status === "published" ? "Fermer la vacante" : "Publier"}
                 </button>
@@ -137,7 +137,7 @@ export function JobsView({ applications }: { applications: Row[] }) {
           onClick={() => setEditing(newJob())}
           className="flex min-h-[190px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ink/15 text-ink/50 hover:border-red-600 hover:text-red-600 transition-colors"
         >
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600 text-2xl text-paper">+</span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600 text-2xl text-snow">+</span>
           <span className="font-bold">Nouvelle vacante</span>
         </button>
         {jobs.map((j) => (
@@ -213,7 +213,7 @@ function ApplicantsList({ rows }: { rows: Row[] }) {
           <Card key={r.id} className="flex flex-col">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <span className="w-10 h-10 shrink-0 rounded-full bg-red-600 text-paper flex items-center justify-center font-display font-bold">{r.name.charAt(0)}</span>
+                <span className="w-10 h-10 shrink-0 rounded-full bg-red-600 text-snow flex items-center justify-center font-display font-bold">{r.name.charAt(0)}</span>
                 <div className="min-w-0">
                   <p className="font-semibold truncate">
                     {r.name}
@@ -480,7 +480,7 @@ function JobEditor({ job: initial, onCancel, onSaved, onDelete }: { job: Job; on
           <button
             disabled={!job.title.trim()}
             onClick={() => onSaved({ ...job, status: "published" })}
-            className="rounded-full bg-red-600 px-6 py-3 text-sm font-bold text-paper hover:bg-red-700 disabled:opacity-40"
+            className="rounded-full bg-red-600 px-6 py-3 text-sm font-bold text-snow hover:bg-red-700 disabled:opacity-40"
           >
             Publier sur le site
           </button>
@@ -539,7 +539,7 @@ function CvViewer({ cv, name, onClose }: { cv: Cv; name: string; onClose: () => 
   const frameSrc = cv.url ? asset(cv.url) : blobUrl;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-3 md:p-8" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-night/50 p-3 md:p-8" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"

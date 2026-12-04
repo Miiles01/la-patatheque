@@ -110,7 +110,7 @@ export function PromoPopup() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[88] flex items-end md:items-center justify-center bg-ink/60 backdrop-blur-sm md:p-8"
+          className="fixed inset-0 z-[88] flex items-end md:items-center justify-center bg-night/60 backdrop-blur-sm md:p-8"
           onClick={() => setOpen(false)}
           data-lenis-prevent
         >
@@ -170,25 +170,25 @@ export function CodeCard({ code, texts, onClose, preview = false }: { code: stri
   }
 
   return (
-    <div role={preview ? undefined : "status"} className="relative rounded-3xl bg-[#6a030a] p-6 text-paper shadow-2xl">
+    <div role={preview ? undefined : "status"} className="relative rounded-3xl bg-[#6a030a] p-6 text-snow shadow-2xl">
       <button
         onClick={onClose}
         aria-label={t("promo.close")}
-        className="absolute top-3 right-3 w-9 h-9 flex items-center justify-center rounded-full text-paper/70 hover:bg-paper/10 hover:text-paper transition-colors"
+        className="absolute top-3 right-3 w-9 h-9 flex items-center justify-center rounded-full text-snow/70 hover:bg-snow/10 hover:text-snow transition-colors"
       >
         <span className="absolute h-[1.5px] w-4 bg-current rotate-45" />
         <span className="absolute h-[1.5px] w-4 bg-current -rotate-45" />
       </button>
       {texts.kicker && <p className="script text-orange-soft text-3xl mb-1">{texts.kicker}</p>}
-      <p className="pr-8 text-paper/85">{texts.success}</p>
-      <p className="mt-4 inline-block rounded-xl border-2 border-dashed border-paper/70 px-6 py-3 font-display font-black text-2xl tracking-wider">{code}</p>
-      {texts.note && <p className="mt-3 text-xs text-paper/65 whitespace-pre-line">{texts.note}</p>}
+      <p className="pr-8 text-snow/85">{texts.success}</p>
+      <p className="mt-4 inline-block rounded-xl border-2 border-dashed border-snow/70 px-6 py-3 font-display font-black text-2xl tracking-wider">{code}</p>
+      {texts.note && <p className="mt-3 text-xs text-snow/65 whitespace-pre-line">{texts.note}</p>}
       <div className="mt-5 flex gap-2">
-        <button onClick={copy} className="flex-1 rounded-full border border-paper/35 px-4 py-3 text-sm font-bold hover:bg-paper/10 transition-colors">
+        <button onClick={copy} className="flex-1 rounded-full border border-snow/35 px-4 py-3 text-sm font-bold hover:bg-snow/10 transition-colors">
           {copied ? t("promo.copied") : t("promo.copy")}
         </button>
         {ordering && (
-          <button onClick={useNow} className="flex-1 rounded-full bg-paper px-4 py-3 text-sm font-bold text-red-700 hover:bg-cream transition-colors">
+          <button onClick={useNow} className="flex-1 rounded-full bg-snow px-4 py-3 text-sm font-bold text-red-700 hover:bg-snow/90 transition-colors">
             {t("promo.useNow")}
           </button>
         )}
@@ -226,7 +226,7 @@ export function PopupCard({
       role={preview ? undefined : "dialog"}
       aria-modal={preview ? undefined : true}
       aria-labelledby={preview ? undefined : "promo-title"}
-      className="relative w-full h-[92svh] md:h-auto md:w-[min(94vw,1180px)] md:aspect-[1800/1004] md:min-h-[480px] overflow-hidden rounded-t-3xl md:rounded-3xl bg-[#6a030a] text-paper shadow-2xl"
+      className="relative w-full h-[92svh] md:h-auto md:w-[min(94vw,1180px)] md:aspect-[1800/1004] md:min-h-[480px] overflow-hidden rounded-t-3xl md:rounded-3xl bg-[#6a030a] text-snow shadow-2xl"
     >
       <picture>
         <source media="(min-width: 768px)" srcSet={asset("/promo/promo-desktop.webp")} />
@@ -244,7 +244,7 @@ export function PopupCard({
       <button
         onClick={onClose}
         aria-label={t("promo.close")}
-        className="absolute top-4 right-4 z-10 w-11 h-11 flex items-center justify-center rounded-full bg-ink/25 text-paper backdrop-blur-sm hover:bg-ink/40 transition-colors"
+        className="absolute top-4 right-4 z-10 w-11 h-11 flex items-center justify-center rounded-full bg-night/25 text-snow backdrop-blur-sm hover:bg-night/40 transition-colors"
       >
         <span className="absolute h-[1.5px] w-5 bg-current rotate-45" />
         <span className="absolute h-[1.5px] w-5 bg-current -rotate-45" />
@@ -258,21 +258,21 @@ export function PopupCard({
 
         {done ? (
         <div role="status" className="mt-6">
-          <p className="text-paper/80 mb-3">{texts.success}</p>
-          {texts.note && <p className="mt-3 text-xs text-paper/65 max-w-xs whitespace-pre-line">{texts.note}</p>}
+          <p className="text-snow/80 mb-3">{texts.success}</p>
+          {texts.note && <p className="mt-3 text-xs text-snow/65 max-w-xs whitespace-pre-line">{texts.note}</p>}
           <button
             onClick={() => {
               onClose();
               if (!preview) commander("promo");
             }}
-            className="mt-6 w-full rounded-full bg-paper px-8 py-4 text-sm font-bold text-red-700 hover:bg-cream transition-colors"
+            className="mt-6 w-full rounded-full bg-snow px-8 py-4 text-sm font-bold text-red-700 hover:bg-snow/90 transition-colors"
           >
             {t("home.seeMenu")}
           </button>
         </div>
       ) : (
           <form onSubmit={(e) => (preview ? e.preventDefault() : onSubmit?.(e))} className="mt-5 flex flex-col gap-3.5">
-            {texts.text && <p className="hidden md:block text-paper/85">{texts.text}</p>}
+            {texts.text && <p className="hidden md:block text-snow/85">{texts.text}</p>}
             {fields !== "phone" && (
               <input
                 name="email"
@@ -281,7 +281,7 @@ export function PopupCard({
                 autoComplete="email"
                 placeholder={t("form.email")}
                 aria-label={t("form.email")}
-                className="w-full rounded-full bg-paper px-5 py-3.5 text-ink placeholder:text-ink/40 focus:outline-none focus:ring-4 focus:ring-orange-soft/60"
+                className="w-full rounded-full bg-snow px-5 py-3.5 text-night placeholder:text-night/40 focus:outline-none focus:ring-4 focus:ring-orange-soft/60"
               />
             )}
             {fields !== "email" && (
@@ -295,10 +295,10 @@ export function PopupCard({
                 title={t("form.phoneHint")}
                 placeholder={t("form.phone")}
                 aria-label={t("form.phone")}
-                className="w-full rounded-full bg-paper px-5 py-3.5 text-ink placeholder:text-ink/40 focus:outline-none focus:ring-4 focus:ring-orange-soft/60"
+                className="w-full rounded-full bg-snow px-5 py-3.5 text-night placeholder:text-night/40 focus:outline-none focus:ring-4 focus:ring-orange-soft/60"
               />
             )}
-            <label className="flex items-start gap-3 text-xs leading-snug text-paper/80 cursor-pointer">
+            <label className="flex items-start gap-3 text-xs leading-snug text-snow/80 cursor-pointer">
               <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4 shrink-0 accent-orange" />
               {/* Consent names each way the restaurant will write (needed to send texts). */}
               <span>{t(fields === "phone" ? "form.consentSms" : fields === "both" ? "form.consentBoth" : "form.consent")}</span>
@@ -311,7 +311,7 @@ export function PopupCard({
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-full bg-paper px-8 py-4 text-sm font-bold text-red-700 hover:bg-cream disabled:opacity-60 transition-colors"
+              className="w-full rounded-full bg-snow px-8 py-4 text-sm font-bold text-red-700 hover:bg-snow/90 disabled:opacity-60 transition-colors"
             >
               {busy ? t("form.sending") : texts.submit}
             </button>

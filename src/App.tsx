@@ -8,6 +8,7 @@ import { CartProvider } from "./lib/cart";
 import { I18nProvider, useI18n } from "./lib/i18n";
 import { scrollToTop, useScrollEffects, useSmoothScroll } from "./lib/motion";
 import { useRoute, type Route } from "./lib/router";
+import { useTheme } from "./lib/theme";
 import { usePageMeta } from "./lib/seo";
 import { useMetaPixel } from "./lib/metaPixel";
 import { ConsentBanner } from "./components/ConsentBanner";
@@ -40,6 +41,7 @@ const PAGES: Record<Exclude<Route, "/admin">, () => React.JSX.Element> = {
 
 function Site({ route }: { route: Exclude<Route, "/admin"> }) {
   useScrollEffects(route);
+  useTheme(); // light by day, dark by night
   const Page = PAGES[route];
 
   return (
