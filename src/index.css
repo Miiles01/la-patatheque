@@ -52,6 +52,12 @@ html.dark .text-green-800 {
   color: #6fcf8f;
 }
 
+/* Solid kitchen cards: everything stays white on orange / green, in dark mode too
+   (doubled class so it outranks the red and green text rules below). */
+html.dark .kcard-solid.kcard-solid *:not(button):not(button *) {
+  color: inherit;
+}
+
 /* Red words on dark backgrounds (not on the light buttons that sit on red). */
 html.dark .text-red-600:not(.bg-snow),
 html.dark .text-red-700:not(.bg-snow) {
